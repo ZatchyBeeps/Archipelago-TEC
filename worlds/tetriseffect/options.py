@@ -59,7 +59,7 @@ class RanksanityMaxRank(Choice):
 
     Make sure this is a rank you can consistently obtain or you could stale the 
     whole multiworld"""
-    display_name = "Max Rank"
+    display_name = "Story Mode Max Rank"
     option_c_rank = 0
     option_b_rank = 1
     option_a_rank = 2
@@ -69,11 +69,11 @@ class RanksanityMaxRank(Choice):
 
 class EffectRanksanityMaxRank(Choice):
     """Sets up to what ranks will be counted as locations on Effect modes.
-    Has no effect if Include Effect Mode is false.
+    Has no effect if Include Effect Mode is false or Ranksanity is not enabled.
 
     Make sure this is a rank you can consistently obtain or you could stale the 
     whole multiworld"""
-    display_name = "Max Rank"
+    display_name = "Effect Mode Max Rank"
     option_c_rank = 0
     option_b_rank = 1
     option_a_rank = 2
@@ -269,6 +269,12 @@ class KirbtrisAmmount(Range):
 
 
 tec_option_groups = [
+    OptionGroup("Effect Mode", [
+        IncludeEffectMode,
+        ExcludedEffectModes,
+        EffectRanksanityMaxRank,
+        AllowTricksOnEffectMode
+    ]),
     OptionGroup("Trick Locations", [
         TSpinsAmmount,
         BackToBackAmmouont,
