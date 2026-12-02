@@ -47,7 +47,7 @@ def create_rules(world: TECWorld):
             rule = Has(f"Area {area_num} Unlock")
 
         if world.options.include_effect:
-            group_list = [name for name in ["Classic", "Relax", "Focus", "Adventorous"] if not name in world.options.excluded_modes.value]
+            group_list = [name for name in ["Classic", "Relax", "Focus", "Adventurous"] if not name in world.options.excluded_modes.value]
             for group in group_list:
                 region = world.get_entrance(f"{group} Modes Access")
                 requirement_rule = Has(f"Effect: {group} Modes Unlock")

@@ -178,9 +178,9 @@ effect_mode_locations = {
     'All Clear Mode Cleared':            TECLoc_Data( 51, "All Clear Mode", "Focus Effect Modes", {"All Clear"}),
     'Combo Mode Cleared':                TECLoc_Data( 52, "Combo Mode", "Focus Effect Modes", {"Combo"}),
     'Target Mode Cleared':               TECLoc_Data( 53, "Target Mode", "Focus Effect Modes", {"Target"}),
-    'Countdown Mode Cleared':            TECLoc_Data( 54, "Countdown Mode", "Adventorous Effect Modes", {"Countdown"}),
-    'Purify Mode Cleared':               TECLoc_Data( 55, "Purify Mode", "Adventorous Effect Modes", {"Purify"}),
-    'Mystery Mode Cleared':              TECLoc_Data( 56, "Mystery Mode", "Adventorous Effect Modes", {"Mystery"}),
+    'Countdown Mode Cleared':            TECLoc_Data( 54, "Countdown Mode", "Adventurous Effect Modes", {"Countdown"}),
+    'Purify Mode Cleared':               TECLoc_Data( 55, "Purify Mode", "Adventurous Effect Modes", {"Purify"}),
+    'Mystery Mode Cleared':              TECLoc_Data( 56, "Mystery Mode", "Adventurous Effect Modes", {"Mystery"}),
 }
 
 # This one is just for reference, we wanna dynamically create these
@@ -536,27 +536,27 @@ effect_ranksanity_locations = {
     'Target: A Rank':                TECLoc_Data(504, "Target Mode", "Focus Effect Modes", {"A Rank", "Target"}),
     'Target: S Rank':                TECLoc_Data(505, "Target Mode", "Focus Effect Modes", {"S Rank", "Target"}),
     'Target: SS Rank':               TECLoc_Data(506, "Target Mode", "Focus Effect Modes", {"SS Rank", "Target"}),
-    'Countdown: E Rank':             TECLoc_Data(510, "Countdown Mode", "Adventorous Effect Modes", {"E Rank", "Countdown"}),
-    'Countdown: D Rank':             TECLoc_Data(511, "Countdown Mode", "Adventorous Effect Modes", {"D Rank", "Countdown"}),
-    'Countdown: C Rank':             TECLoc_Data(512, "Countdown Mode", "Adventorous Effect Modes", {"C Rank", "Countdown"}),
-    'Countdown: B Rank':             TECLoc_Data(513, "Countdown Mode", "Adventorous Effect Modes", {"B Rank", "Countdown"}),
-    'Countdown: A Rank':             TECLoc_Data(514, "Countdown Mode", "Adventorous Effect Modes", {"A Rank", "Countdown"}),
-    'Countdown: S Rank':             TECLoc_Data(515, "Countdown Mode", "Adventorous Effect Modes", {"S Rank", "Countdown"}),
-    'Countdown: SS Rank':            TECLoc_Data(516, "Countdown Mode", "Adventorous Effect Modes", {"SS Rank", "Countdown"}),
-    'Purify: E Rank':                TECLoc_Data(520, "Purify Mode", "Adventorous Effect Modes", {"E Rank", "Purify"}),
-    'Purify: D Rank':                TECLoc_Data(521, "Purify Mode", "Adventorous Effect Modes", {"D Rank", "Purify"}),
-    'Purify: C Rank':                TECLoc_Data(522, "Purify Mode", "Adventorous Effect Modes", {"C Rank", "Purify"}),
-    'Purify: B Rank':                TECLoc_Data(523, "Purify Mode", "Adventorous Effect Modes", {"B Rank", "Purify"}),
-    'Purify: A Rank':                TECLoc_Data(524, "Purify Mode", "Adventorous Effect Modes", {"A Rank", "Purify"}),
-    'Purify: S Rank':                TECLoc_Data(525, "Purify Mode", "Adventorous Effect Modes", {"S Rank", "Purify"}),
-    'Purify: SS Rank':               TECLoc_Data(526, "Purify Mode", "Adventorous Effect Modes", {"SS Rank", "Purify"}),
-    'Mystery: E Rank':               TECLoc_Data(530, "Mystery Mode", "Adventorous Effect Modes", {"E Rank", "Mystery"}),
-    'Mystery: D Rank':               TECLoc_Data(531, "Mystery Mode", "Adventorous Effect Modes", {"D Rank", "Mystery"}),
-    'Mystery: C Rank':               TECLoc_Data(532, "Mystery Mode", "Adventorous Effect Modes", {"C Rank", "Mystery"}),
-    'Mystery: B Rank':               TECLoc_Data(533, "Mystery Mode", "Adventorous Effect Modes", {"B Rank", "Mystery"}),
-    'Mystery: A Rank':               TECLoc_Data(534, "Mystery Mode", "Adventorous Effect Modes", {"A Rank", "Mystery"}),
-    'Mystery: S Rank':               TECLoc_Data(535, "Mystery Mode", "Adventorous Effect Modes", {"S Rank", "Mystery"}),
-    'Mystery: SS Rank':              TECLoc_Data(536, "Mystery Mode", "Adventorous Effect Modes", {"SS Rank", "Mystery"}),
+    'Countdown: E Rank':             TECLoc_Data(510, "Countdown Mode", "Adventurous Effect Modes", {"E Rank", "Countdown"}),
+    'Countdown: D Rank':             TECLoc_Data(511, "Countdown Mode", "Adventurous Effect Modes", {"D Rank", "Countdown"}),
+    'Countdown: C Rank':             TECLoc_Data(512, "Countdown Mode", "Adventurous Effect Modes", {"C Rank", "Countdown"}),
+    'Countdown: B Rank':             TECLoc_Data(513, "Countdown Mode", "Adventurous Effect Modes", {"B Rank", "Countdown"}),
+    'Countdown: A Rank':             TECLoc_Data(514, "Countdown Mode", "Adventurous Effect Modes", {"A Rank", "Countdown"}),
+    'Countdown: S Rank':             TECLoc_Data(515, "Countdown Mode", "Adventurous Effect Modes", {"S Rank", "Countdown"}),
+    'Countdown: SS Rank':            TECLoc_Data(516, "Countdown Mode", "Adventurous Effect Modes", {"SS Rank", "Countdown"}),
+    'Purify: E Rank':                TECLoc_Data(520, "Purify Mode", "Adventurous Effect Modes", {"E Rank", "Purify"}),
+    'Purify: D Rank':                TECLoc_Data(521, "Purify Mode", "Adventurous Effect Modes", {"D Rank", "Purify"}),
+    'Purify: C Rank':                TECLoc_Data(522, "Purify Mode", "Adventurous Effect Modes", {"C Rank", "Purify"}),
+    'Purify: B Rank':                TECLoc_Data(523, "Purify Mode", "Adventurous Effect Modes", {"B Rank", "Purify"}),
+    'Purify: A Rank':                TECLoc_Data(524, "Purify Mode", "Adventurous Effect Modes", {"A Rank", "Purify"}),
+    'Purify: S Rank':                TECLoc_Data(525, "Purify Mode", "Adventurous Effect Modes", {"S Rank", "Purify"}),
+    'Purify: SS Rank':               TECLoc_Data(526, "Purify Mode", "Adventurous Effect Modes", {"SS Rank", "Purify"}),
+    'Mystery: E Rank':               TECLoc_Data(530, "Mystery Mode", "Adventurous Effect Modes", {"E Rank", "Mystery"}),
+    'Mystery: D Rank':               TECLoc_Data(531, "Mystery Mode", "Adventurous Effect Modes", {"D Rank", "Mystery"}),
+    'Mystery: C Rank':               TECLoc_Data(532, "Mystery Mode", "Adventurous Effect Modes", {"C Rank", "Mystery"}),
+    'Mystery: B Rank':               TECLoc_Data(533, "Mystery Mode", "Adventurous Effect Modes", {"B Rank", "Mystery"}),
+    'Mystery: A Rank':               TECLoc_Data(534, "Mystery Mode", "Adventurous Effect Modes", {"A Rank", "Mystery"}),
+    'Mystery: S Rank':               TECLoc_Data(535, "Mystery Mode", "Adventurous Effect Modes", {"S Rank", "Mystery"}),
+    'Mystery: SS Rank':              TECLoc_Data(536, "Mystery Mode", "Adventurous Effect Modes", {"SS Rank", "Mystery"}),
 }
 
 zen_area_one = {name: data.location_id for name, data in base_locations.items() if data.in_area == "Area 1"}
@@ -569,7 +569,7 @@ zen_area_six = {name: data.location_id for name, data in base_locations.items() 
 effect_clasic = {name: data.location_id for name, data in effect_mode_locations.items() if data.in_area == "Classic Effect Modes"}
 effect_relax = {name: data.location_id for name, data in effect_mode_locations.items() if data.in_area == "Relax Effect Modes"}
 effect_focus = {name: data.location_id for name, data in effect_mode_locations.items() if data.in_area == "Focus Effect Modes"}
-effect_adventure = {name: data.location_id for name, data in effect_mode_locations.items() if data.in_area == "Adventorous Effect Modes"}
+effect_adventure = {name: data.location_id for name, data in effect_mode_locations.items() if data.in_area == "Adventurous Effect Modes"}
 
 # The minimum ranksanity was set to be C ranks, so the basis contains from E to C ranks
 zen_areas_ranksanity_basis = {name: data for name, data in zen_ranksanity_locations.items() if "E Rank" in data.identifier or "D Rank" in data.identifier or "C Rank" in data.identifier}

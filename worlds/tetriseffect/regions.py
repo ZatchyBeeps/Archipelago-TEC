@@ -122,8 +122,8 @@ def make_regions(world: TECWorld):
             relax_region = Region("Relax Modes", world.player, world.multiworld, "Relax Effects")
         if not "Focus" in world.options.excluded_modes.value:
             focus_region = Region("Focus Modes", world.player, world.multiworld, "Focus Effects")
-        if not "Adventorous" in world.options.excluded_modes.value:
-            adventure_region = Region("Adventorous Modes", world.player, world.multiworld, "Adventorous Effects")
+        if not "Adventurous" in world.options.excluded_modes.value:
+            adventure_region = Region("Adventurous Modes", world.player, world.multiworld, "Adventurous Effects")
         group_regions = [classic_region, relax_region, focus_region, adventure_region]
 
         for region in group_regions:

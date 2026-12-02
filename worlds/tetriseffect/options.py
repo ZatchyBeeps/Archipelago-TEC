@@ -27,9 +27,9 @@ class ExcludedEffectModes(OptionSet):
     Classic Score Attack, Chill Marathon, Quick Play, Sea Playlist, Wind Playlist, 
     World Playlist, All Clear, Combo, Target, Countdown, Purify and Mystery.
     You may also do the following to exclude an entire group of modes: Classic,
-    Relax, Focus and Adventorous"""
+    Relax, Focus and Adventurous"""
     display_name = "Excluded Effect Modes"
-    valid_keys = {"Marathon", "Zone Marathon", "Ultra", "Sprint", "Master", "Classic Score Attack", "Chill Marathon", "Quick Play", "Sea Playlist", "Wind Playlist", "World Playlist", "All Clear", "Combo", "Target", "Countdown", "Purify", "Mystery", "Classic", "Relax", "Focus", "Adventorous"}
+    valid_keys = {"Marathon", "Zone Marathon", "Ultra", "Sprint", "Master", "Classic Score Attack", "Chill Marathon", "Quick Play", "Sea Playlist", "Wind Playlist", "World Playlist", "All Clear", "Combo", "Target", "Countdown", "Purify", "Mystery", "Classic", "Relax", "Focus", "Adventurous"}
     default = {"Master", "Classic Score Attack"}
 
 class GoalLevelRequiremnt(Range):

@@ -51,7 +51,7 @@ class TECWorld(World):
                     items_to_create += effect_relax_levels
                 if not self.options.excluded_modes.value.__contains__("Focus"):
                     items_to_create += effect_focus_levels
-                if not self.options.excluded_modes.value.__contains__("Adventorous"):
+                if not self.options.excluded_modes.value.__contains__("Adventurous"):
                     items_to_create += effect_adventure_levels
         else:
             items_to_create = zen_areas
