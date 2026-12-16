@@ -55,10 +55,11 @@ class TECWorld(World):
                     items_to_create += effect_adventure_levels
         else:
             items_to_create = zen_areas
-            self.push_precollected(self.create_item(items_to_create.pop(self.random.randint(0, 4))))
+            self.push_precollected(self.create_item(items_to_create.pop(self.random.randint(0, 5))))
             if self.options.include_effect:
                 effect_items = effect_groups
                 for value in self.options.excluded_modes.value:
+                    if value not in effect_groups: continue
                     effect_items.remove(value) # This will need some kind of validation
                 items_to_create += effect_items
 

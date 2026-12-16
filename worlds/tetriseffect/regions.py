@@ -57,8 +57,45 @@ effect_regions = {
     'Mystery':              4,
 }
 
+
+
+def is_effect_mode_exluded(name: str, group_id: int, exclude_list: list):
+    return not name in exclude_list or not (
+        (group_id == 1 and "Classic" in exclude_list) or
+        (group_id == 2 and "Relax" in exclude_list) or
+        (group_id == 3 and "Focus" in exclude_list) or
+        (group_id == 4 and "Adventorous" in exclude_list)
+    )
+
+
+def better_make_regions(world: TECWorld):
+    root = Region("Menu", world.player, world.multiworld)
+    world.multiworld.regions += [root]
+    story_areas = [Region(f"Area {num}", world.player, world.multiworld) for num in range(1,7)]
+    for region in story_areas:
+        root.connect(region, f"{region.name} Access")
+        world.multiworld.regions += region
+    for stage_region, area in {Region(name, world.player, world.multiworld): reg for name, reg in zen_regions.items()}.items():
+        if stage_region.name == "Metamorphosis":
+            root.connect(stage_region, f"{stage_region.name} Stage Access")
+        story_areas[area-1].connect(stage_region, f"{stage_region.name} Stage Access")
+
+def make_effect_regions(world: TECWorld):
+    region_groups = [Region(group_name, world.player, world.multiworld) for group_name in ["Classic", "Relax", "Focus", "Adventorous"] if group_name not in world.options.excluded_modes.value]
+    root = world.get_region("Menu")
+    for region in region_groups:
+        root.connect(region, f"{region.name} Mode Group Access")
+        world.multiworld.regions += region
+    mode_regions = {Region(name, world.player, world.multiworld): area for name, area in get_effect_regions(world).items()}
+    for mode, group in mode_regions.items():
+        region_groups[group-1].connect(mode, f"{mode.name} Mode Access")
+
+
+# From here to below is deprecated. I just left this here to laugh at myself
+
 def get_effect_regions(world: TECWorld) -> dict[str, int]:
-    return {f"{name} Mode": area for name, area in effect_regions.items() if not name in world.options.excluded_modes.value}
+    return {f"{name} Mode": area for name, area in effect_regions.items() if not is_effect_mode_exluded(name, area, world.options.excluded_modes.value)}
+
 
 def make_regions(world: TECWorld):
     root = Region("Menu", world.player, world.multiworld)
