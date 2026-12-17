@@ -60,7 +60,8 @@ effect_regions = {
 
 
 def is_effect_mode_exluded(name: str, group_id: int, exclude_list: list):
-    return not name in exclude_list or not (
+    # if name not in excluded list AND group not in excluded list
+    return name in exclude_list and (
         (group_id == 1 and "Classic" in exclude_list) or
         (group_id == 2 and "Relax" in exclude_list) or
         (group_id == 3 and "Focus" in exclude_list) or
@@ -73,11 +74,15 @@ def better_make_regions(world: TECWorld):
     world.multiworld.regions += [root]
     story_areas = [Region(f"Area {num}", world.player, world.multiworld) for num in range(1,7)]
     for region in story_areas:
+        print(region.name)
         root.connect(region, f"{region.name} Access")
-        world.multiworld.regions += region
+        world.multiworld.regions += [region]
     for stage_region, area in {Region(name, world.player, world.multiworld): reg for name, reg in zen_regions.items()}.items():
+        world.multiworld.regions += [stage_region]
         if stage_region.name == "Metamorphosis":
             root.connect(stage_region, f"{stage_region.name} Stage Access")
+            continue
+        print(stage_region.name)
         story_areas[area-1].connect(stage_region, f"{stage_region.name} Stage Access")
 
 def make_effect_regions(world: TECWorld):
@@ -85,19 +90,26 @@ def make_effect_regions(world: TECWorld):
     root = world.get_region("Menu")
     for region in region_groups:
         root.connect(region, f"{region.name} Mode Group Access")
-        world.multiworld.regions += region
+        world.multiworld.regions += [region]
     mode_regions = {Region(name, world.player, world.multiworld): area for name, area in get_effect_regions(world).items()}
+    print(len(mode_regions))
     for mode, group in mode_regions.items():
-        region_groups[group-1].connect(mode, f"{mode.name} Mode Access")
-
-
-# From here to below is deprecated. I just left this here to laugh at myself
+        region_groups[group-1].connect(mode, f"{mode.name} Access")
+        print(mode.name)
+        world.multiworld.regions += [mode]
 
 def get_effect_regions(world: TECWorld) -> dict[str, int]:
     return {f"{name} Mode": area for name, area in effect_regions.items() if not is_effect_mode_exluded(name, area, world.options.excluded_modes.value)}
 
 
+# From here to below is deprecated. I just left this here to laugh at myself
+
+
+
 def make_regions(world: TECWorld):
+    better_make_regions(world)
+    if world.options.include_effect.value: make_effect_regions(world)
+    return
     root = Region("Menu", world.player, world.multiworld)
     world.multiworld.regions += [root]
 

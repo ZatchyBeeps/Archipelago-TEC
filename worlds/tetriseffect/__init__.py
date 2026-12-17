@@ -45,13 +45,13 @@ class TECWorld(World):
             print("Starting with " + thing + " for player " + self.player_name)
             self.push_precollected(self.create_item(thing))
             if self.options.include_effect:
-                if not self.options.excluded_modes.value.__contains__("Classic"):
+                if not "Classic" in self.options.excluded_modes.value:
                     items_to_create += effect_classic_levels
-                if not self.options.excluded_modes.value.__contains__("Relax"):
+                if not "Relax" in self.options.excluded_modes.value:
                     items_to_create += effect_relax_levels
-                if not self.options.excluded_modes.value.__contains__("Focus"):
+                if not "Focus" in self.options.excluded_modes.value:
                     items_to_create += effect_focus_levels
-                if not self.options.excluded_modes.value.__contains__("Adventurous"):
+                if not "Adventurous" in self.options.excluded_modes.value:
                     items_to_create += effect_adventure_levels
         else:
             items_to_create = zen_areas
