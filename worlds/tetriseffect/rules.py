@@ -12,6 +12,7 @@ from .items import zen_levels
 if TYPE_CHECKING:
     from . import TECWorld
 
+#Note to self: area ranks are whenever they please when an effect mode is around for some reason?
 
 def create_zen_region_rules(world: TECWorld):
     if world.options.unlock_method == 0:

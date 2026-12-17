@@ -305,7 +305,7 @@ class TECGameOptions(PerGameCommonOptions):
     enable_ranksanity: EnableRanksanity
     ranksanity_limit: RanksanityMaxRank
     effect_ranksanity_limit: EffectRanksanityMaxRank
-    #is_minosanity: MinoSanity
+    is_minosanity: MinoSanity
     start_with_zone: StartWithZone
     death_link: EnableDeathLink
     trap_fill_percentage: TrapPercentage

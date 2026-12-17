@@ -1,14 +1,17 @@
 from __future__ import annotations
+# pyright: ignore_all
 
+import dataclasses
 from typing import NamedTuple, TYPE_CHECKING, Dict
 
 from BaseClasses import Location
-from rule_builder.rules import CanReachRegion, Has
+from rule_builder.options import OptionFilter
+from rule_builder.rules import And, CanReachRegion, Has, HasAll, HasAny, HasAnyCount, Rule, True_, HasFromListUnique, Or
 
 if TYPE_CHECKING:
     from .__init__ import TECWorld
 
-from . import items
+from . import items, options
 
 class TECLocation(Location):
     game = "Tetris Effect: Connected"
@@ -16,12 +19,55 @@ class TECLocation(Location):
 
 offset = 57000
 
+def GetScoreReqRule(world: TECWorld, rank: set[str]) -> Rule:
+    # This is for later, it just makes a foundation for when I implement minosanity
+    mino_rule: Rule = True_()
+    if world.options.is_minosanity.value:
+        match rank:
+            case "C Rank":
+                mino_rule = HasFromListUnique('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock', 'I Mino Piece Unlock', count=2)
+            case "B Rank":
+                mino_rule = And(
+                                Has("I Mino Piece Unlock"),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 1)]
+                        ) | And (
+                                Or(
+                                    Has("T Mino Piece Unlock"), 
+                                    Has("I Mino Piece Unlock")
+                                ),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 0)]
+                            )
+            case "A Rank":
+                mino_rule = And(
+                                Has("I Mino Piece Unlock"),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 1)]
+                        ) | And (
+                                And(
+                                    Has("T Mino Piece Unlock"), 
+                                    Has("I Mino Piece Unlock")
+                                ),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 0)]
+                            )
+            case "S Rank":
+                mino_rule = Has("I Mino Piece Unlock") & HasFromListUnique('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock', count=4)
+            case "SS Rank":
+                mino_rule = HasAll('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock')
+
+
+    zone_rule: Rule = Has("Zone Unlock", options=[OptionFilter(options.StartWithZone, 1)], filtered_resolution=True)
+
+    return And(zone_rule, mino_rule)
+
 
 class TECLoc_Data(NamedTuple):
     location_id: int
     region: str | None
     in_area: str | None
-    identifier: list[str]
+    identifier: set[str]
 
     
 def create_locations(world: TECWorld):
@@ -29,14 +75,14 @@ def create_locations(world: TECWorld):
     for name, data in base_locations.items():
         region = world.get_region(data.region)
         region.locations.append(TECLocation(world.player, name, data.location_id + offset, region))
-        region.add_event(f"{data.region} Cleared", "Stage Cleared", lambda state: state.can_reach_region(data.region, world.player), TECLocation, items.TECItem, show_in_spoiler=True)
+        region.add_event(f"{data.region} Cleared", "Stage Cleared", CanReachRegion(data.region), TECLocation, items.TECItem, show_in_spoiler=True)
 
     if world.options.include_effect:
         for name, data in effect_mode_locations.items():
             if not can_location_exist(world, name, 0): continue
             region = world.get_region(data.region)
             region.locations.append(TECLocation(world.player, name, data.location_id + offset, region))
-            region.add_event(f"Effect: {data.region} Cleared", "Stage Cleared", lambda state: state.can_reach_region(data.region, world.player), TECLocation, items.TECItem, show_in_spoiler=True)
+            region.add_event(f"Effect: {data.region} Cleared", "Stage Cleared", CanReachRegion(data.region), TECLocation, items.TECItem, show_in_spoiler=True)
 
 
     if world.options.enable_ranksanity:
@@ -44,8 +90,8 @@ def create_locations(world: TECWorld):
             region = world.get_region(data.region)
             rank_location = TECLocation(world.player, name, data.location_id + offset, region)
             region.locations.append(rank_location)
-            if not world.options.start_with_zone and ("B Rank" in data.identifier or "A Rank" in data.identifier or "S Rank" in data.identifier or "SS Rank" in data.identifier):
-                world.set_rule(rank_location, lambda state: state.has("Zone Unlock", world.player))
+            if not ("E Rank" in data.identifier or "D Rank" in data.identifier):
+                world.set_rule(rank_location, GetScoreReqRule(world, data.identifier))
 
         if world.options.include_effect and world.options.effect_ranksanity_limit != 5:
             print("Applying effect ranksanities")
@@ -71,9 +117,9 @@ def create_locations(world: TECWorld):
 
     root.locations += [TECLocation(world.player, name, data, root) for name, data in trick_locations.items()]
 
-    world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", lambda state: state.has("Metamorphosis Unlock", world.player), TECLocation, items.TECItem)
+    world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", Has("Metamorphosis Unlock"), TECLocation, items.TECItem)
 
-    world.set_rule(world.get_entrance("Metamorphosis Stage Access"),lambda state: state.has("Stage Cleared", world.player, 26))
+    world.set_rule(world.get_entrance("Metamorphosis Stage Access"),Has("Stage Cleared", 26))
 
 
 def can_location_exist(world: TECWorld, location: str, type: int = 0):
