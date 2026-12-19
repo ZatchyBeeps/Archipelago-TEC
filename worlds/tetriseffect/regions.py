@@ -59,9 +59,14 @@ effect_regions = {
 
 
 
-def is_effect_mode_exluded(name: str, group_id: int, exclude_list: list):
+def is_effect_mode_exluded(name: str, group_id: int, exclude_list: set[str]):
+    print(name, name in exclude_list or (
+        (group_id == 1 and "Classic" in exclude_list) or
+        (group_id == 2 and "Relax" in exclude_list) or
+        (group_id == 3 and "Focus" in exclude_list) or
+        (group_id == 4 and "Adventorous" in exclude_list)))
     # if name not in excluded list AND group not in excluded list
-    return name in exclude_list and (
+    return name in exclude_list or (
         (group_id == 1 and "Classic" in exclude_list) or
         (group_id == 2 and "Relax" in exclude_list) or
         (group_id == 3 and "Focus" in exclude_list) or
@@ -111,7 +116,7 @@ def get_effect_regions_filtered(world: TECWorld):
 
 def make_regions(world: TECWorld):
     better_make_regions(world)
-    if world.options.include_effect.value: make_effect_regions(world)
+    make_effect_regions(world)
     return
     root = Region("Menu", world.player, world.multiworld)
     world.multiworld.regions += [root]

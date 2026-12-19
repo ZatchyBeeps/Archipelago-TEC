@@ -13,7 +13,7 @@ class TECWorldWeb(WebWorld):
 class TECWorld(World):
     game = "Tetris Effect: Connected"
     options_dataclass = TECGameOptions
-    options: TECGameOptions
+    options: TECGameOptions # type: ignore
     location_name_to_id = locations.get_location_table()
     item_name_to_id = item_table
     origin_region_name = "Menu"
