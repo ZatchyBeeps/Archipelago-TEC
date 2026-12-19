@@ -5,13 +5,15 @@ import dataclasses
 from typing import NamedTuple, TYPE_CHECKING, Dict
 
 from BaseClasses import Location
+from rule_builder.field_resolvers import FromOption
 from rule_builder.options import OptionFilter
-from rule_builder.rules import And, CanReachRegion, Has, HasAll, HasAny, HasAnyCount, Rule, True_, HasFromListUnique, Or
+from rule_builder.rules import And, AtLeast, CanReachLocation, CanReachRegion, False_, Has, HasAll, HasAny, HasAnyCount, Rule, True_, HasFromListUnique, Or
 
 if TYPE_CHECKING:
     from .__init__ import TECWorld
 
 from . import items, options
+from .regions import get_effect_regions
 
 class TECLocation(Location):
     game = "Tetris Effect: Connected"
@@ -65,7 +67,7 @@ def GetScoreReqRule(world: TECWorld, rank: set[str]) -> Rule:
 
 class TECLoc_Data(NamedTuple):
     location_id: int
-    region: str | None
+    region: str
     in_area: str | None
     identifier: set[str]
 
@@ -117,10 +119,7 @@ def create_locations(world: TECWorld):
 
     root.locations += [TECLocation(world.player, name, data, root) for name, data in trick_locations.items()]
 
-    world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", Has("Metamorphosis Unlock"), TECLocation, items.TECItem)
-
-    world.set_rule(world.get_entrance("Metamorphosis Stage Access"),Has("Stage Cleared", 26))
-
+    world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", CanReachLocation("Metamorphosis Stage Cleared"), TECLocation, items.TECItem)
 
 def can_location_exist(world: TECWorld, location: str, type: int = 0):
     match (type):

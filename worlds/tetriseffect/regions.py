@@ -79,14 +79,14 @@ def better_make_regions(world: TECWorld):
         world.multiworld.regions += [region]
     for stage_region, area in {Region(name, world.player, world.multiworld): reg for name, reg in zen_regions.items()}.items():
         world.multiworld.regions += [stage_region]
+        print(stage_region.name)
         if stage_region.name == "Metamorphosis":
             root.connect(stage_region, f"{stage_region.name} Stage Access")
             continue
-        print(stage_region.name)
         story_areas[area-1].connect(stage_region, f"{stage_region.name} Stage Access")
 
 def make_effect_regions(world: TECWorld):
-    region_groups = [Region(group_name, world.player, world.multiworld) for group_name in ["Classic", "Relax", "Focus", "Adventorous"] if group_name not in world.options.excluded_modes.value]
+    region_groups = [Region(group_name, world.player, world.multiworld) for group_name in ["Classic", "Relax", "Focus", "Adventurous"]]
     root = world.get_region("Menu")
     for region in region_groups:
         root.connect(region, f"{region.name} Mode Group Access")
@@ -99,6 +99,9 @@ def make_effect_regions(world: TECWorld):
         world.multiworld.regions += [mode]
 
 def get_effect_regions(world: TECWorld) -> dict[str, int]:
+    return {f"{name} Mode": area for name, area in effect_regions.items()}
+
+def get_effect_regions_filtered(world: TECWorld):
     return {f"{name} Mode": area for name, area in effect_regions.items() if not is_effect_mode_exluded(name, area, world.options.excluded_modes.value)}
 
 

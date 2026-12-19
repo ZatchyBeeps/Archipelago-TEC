@@ -61,6 +61,7 @@ class TECWorld(World):
                     items_to_create += effect_adventure_levels
         else:
             items_to_create = zen_areas
+            items_to_create += ['Metamorphosis Unlock']
             self.push_precollected(self.create_item(items_to_create.pop(self.random.randint(0, 5))))
             if self.options.include_effect:
                 effect_items = effect_groups
@@ -104,8 +105,6 @@ class TECWorld(World):
         
         rules.apply_trick_location_rules(self)
         
-        self.set_rule(self.get_entrance("Metamorphosis Stage Access"), Has("Metamorphosis Unlock") & Has("Stage Cleared", FromOption(options.GoalLevelRequiremnt)))
-        #completion_rule = Has("Victory")# & Has("Metamorphosis Unlock")
         self.set_completion_rule(Has("Victory"))
 
 
@@ -117,3 +116,6 @@ class TECWorld(World):
         datatable.update({"stages_required": stages_to_clear})
         datatable.update({"seed_name": self.multiworld.seed_name})
         return datatable
+    
+
+
