@@ -1,3 +1,4 @@
+from rule_builder.field_resolvers import FromOption
 from worlds.AutoWorld import WebWorld, World
 from Options import OptionError
 from .options import TECGameOptions, tec_option_groups
@@ -18,8 +19,13 @@ class TECWorld(World):
     origin_region_name = "Menu"
     web = TECWorldWeb()
 
-    #def generate_early(self):
-    #    return super().generate_early()
+    def generate_early(self):
+        if not self.options.include_effect.value and self.options.stage_clears_required_to_goal.value > 26:
+            print("Player " + self.player_name + " has too many stage goals than there are available. Reducing to 26...") 
+            self.options.stage_clears_required_to_goal.value = 26
+        elif len(self.options.excluded_modes.value) + self.options.stage_clears_required_to_goal.value > 43:
+            print("Player " + self.player_name + " has too many stage goals than there are available due to exlusions. Adjusting...") 
+            self.options.stage_clears_required_to_goal.value -= len(self.options.excluded_modes.value)
 
     def create_item(self, name):
         item = TECItem(name, itemlist[name].priority, itemlist[name].item_id, self.player)
@@ -27,7 +33,7 @@ class TECWorld(World):
             snippet = "Effect: " + exclusion + " Mode Unlock"
             if name == snippet:
                 item = TECItem(name, items.ItemClassification.filler, itemlist[name].item_id, self.player)
-                print("Excluded item " + name)
+                print("[TE:C] Reduced item priority: " + name)
         return item
 
 
@@ -87,10 +93,20 @@ class TECWorld(World):
         locations.create_locations(self)
 
     def set_rules(self):
-        rules.create_rules(self)
+        #rules.create_rules(self)
+        rules.create_zen_region_rules(self)
+
+        if self.options.include_effect.value:
+            rules.create_oasis_region_rules(self)
+
+        if self.options.enable_ranksanity.value:
+            rules.create_zen_area_ranksanity_rules(self)
+        
         rules.apply_trick_location_rules(self)
-        completion_rule = Has("Victory")# & Has("Metamorphosis Unlock")
-        self.set_completion_rule(completion_rule)
+        
+        self.set_rule(self.get_entrance("Metamorphosis Stage Access"), Has("Metamorphosis Unlock") & Has("Stage Cleared", FromOption(options.GoalLevelRequiremnt)))
+        #completion_rule = Has("Victory")# & Has("Metamorphosis Unlock")
+        self.set_completion_rule(Has("Victory"))
 
 
     def fill_slot_data(self):

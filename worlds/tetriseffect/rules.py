@@ -65,12 +65,12 @@ def create_zen_area_ranksanity_rules(world: TECWorld):
 def create_oasis_region_rules(world: TECWorld):
     if world.options.unlock_method == 0:
         for region_name, _ in get_effect_regions(world).items():
-            entrance = world.get_entrance(f"{region_name} Stage Access")
-            world.set_rule(entrance, Has(f"{region_name} Unlock"))
+            entrance = world.get_entrance(f"{region_name} Access")
+            world.set_rule(entrance, Has(f"Effect: {region_name} Unlock"))
     else:
-        for region_area in range(1,7):
-            entrance = world.get_entrance(f"Area {region_area} Access")
-            world.set_rule(entrance, Has(f"Area {region_area} Unlock"))
+        for region_area in ["Classic", "Relax", "Focus", "Adventorous"]:
+            entrance = world.get_entrance(f"{region_area} Mode Group Access")
+            world.set_rule(entrance, Has(f"Effect: {region_area} Modes Unlock"))
 
 def apply_trick_location_rules(world: TECWorld):
     iteration = 0
