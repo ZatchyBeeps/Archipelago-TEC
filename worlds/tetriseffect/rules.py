@@ -3,11 +3,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from rule_builder.options import OptionFilter
-from rule_builder.rules import Has, HasFromListUnique, HasFromList
+from rule_builder.rules import Has, HasFromListUnique, HasFromList, And
 
 from .locations import misc_locations, get_areas_ranksanities, offset
 from .regions import zen_regions, get_effect_regions
 from .items import zen_levels
+from .options import StartWithZone
 
 if TYPE_CHECKING:
     from . import TECWorld
@@ -20,9 +21,45 @@ def create_zen_region_rules(world: TECWorld):
             entrance = world.get_entrance(f"{region_name} Stage Access")
             world.set_rule(entrance, Has(f"{region_name} Unlock"))
     else:
-        for region_area in range(1,5):
+        for region_area in range(1,7):
             entrance = world.get_entrance(f"Area {region_area} Access")
             world.set_rule(entrance, Has(f"Area {region_area} Unlock"))
+        world.set_rule(world.get_entrance("Metamorphosis Stage Access"), Has("Metamorphosis Unlock"))
+
+def create_zen_area_ranksanity_rules(world: TECWorld):
+    for name, data in get_areas_ranksanities(world).items():
+        stages_req = 1
+        if "C Rank" in name or "B Rank" in name: stages_req = 2
+        elif "A Rank" in name or "S Rank" in name: stages_req = 3
+        elif "SS Rank" in name: stages_req = 4
+
+        match data.in_area:
+            case "Area 1":
+                if stages_req != 1: stages_req-=1
+                world.set_rule(world.get_location(name), And(
+                    HasFromListUnique('The Deep Unlock','Pharaoh\'s Code Unlock','Karma Wheel Unlock', count=stages_req), 
+                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+            case "Area 2":
+                world.set_rule(world.get_location(name), And(
+                    HasFromListUnique('Jellyfish Chorus Unlock','Da Vinci Unlock','Prayer Circles Unlock','Ritual Passion Unlock', count=stages_req), 
+                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+            case "Area 3":
+                world.set_rule(world.get_location(name), And(
+                    HasFromListUnique('Deserted Unlock','Dolphin Surf Unlock','Downtown Jazz Unlock','Spirit Canyon Unlock', count=stages_req), 
+                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+            case "Area 4":
+                world.set_rule(world.get_location(name), And(
+                    HasFromListUnique('Jewel Veil Unlock','Forest Dawn Unlock','Kaleidoscope Unlock','Turtle Dreams Unlock','Celebration Unlock', count=stages_req), 
+                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+            case "Area 5":
+                world.set_rule(world.get_location(name), And(
+                    HasFromListUnique('Sunset Breeze Unlock','Aurora Peak Unlock','Zen Blossoms Unlock','Ying & Yang Unlock','Hula Soul Unlock', count=stages_req), 
+                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+            case "Area 6":
+                if "S Rank" in name: stages_req = 4
+                world.set_rule(world.get_location(name), And(
+                    HasFromListUnique('Starfall Unlock','Balloon High Unlock','Mermaid Cove Unlock','Orbit Unlock','Stratosphere Unlock', count=stages_req), 
+                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
 
 def create_oasis_region_rules(world: TECWorld):
     if world.options.unlock_method == 0:
@@ -34,6 +71,7 @@ def create_oasis_region_rules(world: TECWorld):
             entrance = world.get_entrance(f"Area {region_name} Access")
             world.set_rule(entrance, Has(f"Area {region_name} Unlock"))
 
+# Deprecated
 def create_rules(world: TECWorld):
     if world.options.unlock_method.value == 0:
         for region_name, _ in zen_regions.items():
