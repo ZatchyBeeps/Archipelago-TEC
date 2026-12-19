@@ -88,6 +88,7 @@ class TECWorld(World):
 
     def set_rules(self):
         rules.create_rules(self)
+        rules.apply_trick_location_rules(self)
         completion_rule = Has("Victory")# & Has("Metamorphosis Unlock")
         self.set_completion_rule(completion_rule)
 

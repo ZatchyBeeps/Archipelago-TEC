@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 from rule_builder.options import OptionFilter
-from rule_builder.rules import Has, HasFromListUnique, HasFromList, And
+from rule_builder.rules import Has, HasFromListUnique, HasFromList, And, True_
 
 from .locations import misc_locations, get_areas_ranksanities, offset
 from .regions import zen_regions, get_effect_regions
@@ -68,8 +69,54 @@ def create_oasis_region_rules(world: TECWorld):
             world.set_rule(entrance, Has(f"{region_name} Unlock"))
     else:
         for region_area in range(1,7):
-            entrance = world.get_entrance(f"Area {region_name} Access")
-            world.set_rule(entrance, Has(f"Area {region_name} Unlock"))
+            entrance = world.get_entrance(f"Area {region_area} Access")
+            world.set_rule(entrance, Has(f"Area {region_area} Unlock"))
+
+def apply_trick_location_rules(world: TECWorld):
+    iteration = 0
+    for num in [world.options.tspin_locations_num, world.options.backtoback_locations_num, world.options.tetrisclear_locations_num, 
+                world.options.combo_locations_num, world.options.all_clear_locations_num, world.options.tspin_triple_locations_num,
+                world.options.octotris_locations_num, world.options.dodecatris_locations_num, world.options.decahexatris_locations_num,
+                world.options.perfectris_locations_num, world.options.ultimatris_locations_num, world.options.kirbtris_locations_num]:
+        if num.value != 0:
+            ApplyTrickRule(world, (50 * iteration) + offset + 1000, num.value, iteration)
+        iteration += 1
+
+
+def ApplyTrickRule(world: TECWorld, location_id: int, option: int, option_num: int):
+    # id 1250 is unused so I just skip forward (FOR NOW)
+    if location_id >= 58250: location_id += 50
+
+    # This only has effect if spread was set to fixed
+    nat_add: float
+    if option_num == 0 or option_num == 3 or option_num == 6: nat_add = 4
+    elif option_num == 1 or option_num == 2 or option_num == 8: nat_add = 3
+    elif option_num == 10: nat_add = 1
+    elif option_num == 11: nat_add = 0.5
+    else: nat_add = 2
+
+    # Puts a zone requirement on zone locations
+    if option_num >= 6: zone = Has("Zone Unlock")
+    else: zone = True_()
+
+
+
+    for n in range(1, option + 1):
+        location = world.get_location(world.location_id_to_name[location_id + n-1])
+        if option == 1: option = 2 # Avoids placing single checks into the last stage unlock, instead placing it at the halfway point
+        if world.options.trick_location_spread.value == 0: world.set_rule(location, GetStagesRule(math.floor(n / nat_add) + 1, world.options.include_effect.value==1, world.options.unlock_method.value == 0) & zone)
+        else: world.set_rule(location, GetStagesRule(math.floor(world.options.stage_clears_required_to_goal.value / option) * n, world.options.include_effect.value==1, world.options.unlock_method.value == 0) & zone)
+
+
+def GetStagesRule(required: int, effect: bool, is_individual: bool):
+    if is_individual:
+    #    if effect:
+        return HasFromListUnique('The Deep Unlock','Pharaoh\'s Code Unlock','Karma Wheel Unlock', 'Jellyfish Chorus Unlock','Da Vinci Unlock','Prayer Circles Unlock','Ritual Passion Unlock', 'Deserted Unlock','Dolphin Surf Unlock','Downtown Jazz Unlock','Spirit Canyon Unlock', 'Jewel Veil Unlock','Forest Dawn Unlock','Kaleidoscope Unlock','Turtle Dreams Unlock','Celebration Unlock', 'Sunset Breeze Unlock','Aurora Peak Unlock','Zen Blossoms Unlock','Ying & Yang Unlock','Hula Soul Unlock', 'Starfall Unlock','Balloon High Unlock','Mermaid Cove Unlock','Orbit Unlock','Stratosphere Unlock','Effect: Marathon Mode Unlock', 'Effect: Zone Marathon Mode Unlock', 'Effect: Ultra Mode Unlock', 'Effect: Sprint Mode Unlock', 'Effect: Master Mode Unlock', 'Effect: Classic Score Attack Mode Unlock', 'Effect: Chill Marathon Mode Unlock', 'Effect: Quick Play Mode Unlock', 
+                'Effect: Playlist (Sea) Mode Unlock', 'Effect: Playlist (Wind) Mode Unlock', 'Effect: Playlist (World) Mode Unlock', 'Effect: All Clear Mode Unlock', 'Effect: Combo Mode Unlock', 'Effect: Target Mode Unlock', 'Effect: Countdown Mode Unlock', 'Effect: Purify Mode Unlock', 'Effect: Mystery Mode Unlock', count=required)
+    #    else:
+    #        return HasFromListUnique('The Deep Unlock','Pharaoh\'s Code Unlock','Karma Wheel Unlock', 'Jellyfish Chorus Unlock','Da Vinci Unlock','Prayer Circles Unlock','Ritual Passion Unlock', 'Deserted Unlock','Dolphin Surf Unlock','Downtown Jazz Unlock','Spirit Canyon Unlock', 'Jewel Veil Unlock','Forest Dawn Unlock','Kaleidoscope Unlock','Turtle Dreams Unlock','Celebration Unlock', 'Sunset Breeze Unlock','Aurora Peak Unlock','Zen Blossoms Unlock','Ying & Yang Unlock','Hula Soul Unlock', 'Starfall Unlock','Balloon High Unlock','Mermaid Cove Unlock','Orbit Unlock','Stratosphere Unlock', count=required)
+    else:
+        return HasFromListUnique('Area 1 Unlock', 'Area 2 Unlock', 'Area 3 Unlock', 'Area 4 Unlock', 'Area 5 Unlock', 'Area 6 Unlock', 'Effect: Classic Modes Unlock', 'Effect: Relax Modes Unlock', 'Effect: Focus Modes Unlock', 'Effect: Adventurous Modes Unlock', count=round(required/4.3))
 
 # Deprecated
 def create_rules(world: TECWorld):
@@ -153,7 +200,7 @@ def create_rules(world: TECWorld):
     for n in range(1, 50):
         for name, data in misc_locations.items():
             try:
-                amount_needed = round(n/4)+1
+                amount_needed = math.floor(n/4)+1
                 t_location = world.get_location(world.location_id_to_name[data.location_id + n-1+offset])
                 base_rule = HasFromListUnique('The Deep Unlock','Pharaoh\'s Code Unlock','Karma Wheel Unlock', 'Jellyfish Chorus Unlock','Da Vinci Unlock','Prayer Circles Unlock','Ritual Passion Unlock', 'Deserted Unlock','Dolphin Surf Unlock','Downtown Jazz Unlock','Spirit Canyon Unlock', 'Jewel Veil Unlock','Forest Dawn Unlock','Kaleidoscope Unlock','Turtle Dreams Unlock','Celebration Unlock', 'Sunset Breeze Unlock','Aurora Peak Unlock','Zen Blossoms Unlock','Ying & Yang Unlock','Hula Soul Unlock', 'Starfall Unlock','Balloon High Unlock','Mermaid Cove Unlock','Orbit Unlock','Stratosphere Unlock', count=amount_needed)
                 location_r = None

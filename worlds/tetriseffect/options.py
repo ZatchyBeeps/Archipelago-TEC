@@ -267,6 +267,30 @@ class KirbtrisAmmount(Range):
     range_end = 10
     default = 0
 
+class TrickLocationSpread(Choice):
+    """Select how trick locations will be spread through the levels. This
+    avoids huge sphere ones and also allows you to have things to do 
+    while BK by going out of logic. Have in mind that the multiworld still
+    expects you to replay a level possibly multiple times to complete them.
+    Note: Effect mode unlocks do not make more locations to be logically available
+    even if you allowed locations to be obtained in them (might be changed in the future).
+    
+    - **Fixed:** Each level unlock will logically make the following amount 
+    of locations available: 4 Tetrises, 3 T Spins, 3 back-to-back, 4 combo, 
+    2 all clears, 2 TST, 4 octotris, 3 dodecatris, 2 decahexatris, 
+    2 perfectris, 1 ultimatris, 1 kirbtris (every 2 levels). If goal requires
+    less than 15 levels, you may goal before all locations become available.
+    - **Goal Even:** Locations will be spread through a calculation with the 
+    ammount of levels to goal and your options. If goal ammount is low and
+    one of the trick location options is set to a high number, this will result
+    on huge ammount of locations in logic per level and, therefore, a lot 
+    of level replaying."""
+    display_name = "Trick Locations Spread Type"
+    rich_text_doc = True
+    option_fixed = 0
+    option_goal_even = 1
+    default = 1
+
 
 tec_option_groups = [
     OptionGroup("Effect Mode", [
@@ -276,6 +300,7 @@ tec_option_groups = [
         AllowTricksOnEffectMode
     ]),
     OptionGroup("Trick Locations", [
+        TrickLocationSpread,
         TSpinsAmmount,
         BackToBackAmmouont,
         TetrisAmmount,
@@ -310,6 +335,7 @@ class TECGameOptions(PerGameCommonOptions):
     death_link: EnableDeathLink
     trap_fill_percentage: TrapPercentage
     allow_tricks_on_effect: AllowTricksOnEffectMode
+    trick_location_spread: TrickLocationSpread
     tspin_locations_num: TSpinsAmmount
     backtoback_locations_num: BackToBackAmmouont
     tetrisclear_locations_num: TetrisAmmount
