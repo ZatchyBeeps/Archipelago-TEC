@@ -63,7 +63,7 @@ class TECWorld(World):
                 if not "Adventurous" in self.options.excluded_modes.value:
                     items_to_create += effect_adventure_levels
         else:
-            items_to_create = zen_areas
+            items_to_create = zen_areas.copy()
             items_to_create += ['Metamorphosis Unlock']
             self.push_precollected(self.create_item(items_to_create.pop(self.random.randint(0, 5))))
             if self.options.include_effect:

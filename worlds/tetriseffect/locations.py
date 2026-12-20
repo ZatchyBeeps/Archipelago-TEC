@@ -59,8 +59,8 @@ def GetScoreReqRule(world: TECWorld, rank: set[str]) -> Rule:
             case "SS Rank":
                 mino_rule = HasAll('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock')
 
-
-    zone_rule: Rule = Has("Zone Unlock", options=[OptionFilter(options.StartWithZone, 1)], filtered_resolution=True)
+    if "C Rank" in rank: zone_rule = True_()
+    else: zone_rule: Rule = Has("Zone Unlock", options=[OptionFilter(options.StartWithZone, 0)], filtered_resolution=True)
 
     return And(zone_rule, mino_rule)
 
@@ -122,20 +122,11 @@ def create_locations(world: TECWorld):
     world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", CanReachLocation("Metamorphosis Stage Cleared"), TECLocation, items.TECItem)
 
 def can_location_exist(world: TECWorld, location: str, type: int = 0):
-    #match (type):
-    #    case 0: # Effect mode exclusions
-    #        for mode in world.options.excluded_modes.value:
-    #            if mode in effect_mode_locations[location].identifier or mode == effect_mode_locations[location].in_area:
-    #                return False
-    #        print(f"Allowing {location} through")
-    #        return True
-    #    case 1: # Ranksanity max rank
             for mode in world.options.excluded_modes.value:
                 if is_effect_mode_exluded(obtain_effect_region_name(location), obtain_effect_region(location), world.options.excluded_modes.value):
                     return False
             return True
 
-    #return False
 
 
 def get_available_ranksanities(world: TECWorld) -> Dict[str, TECLoc_Data]:
@@ -160,19 +151,19 @@ def get_location_table() -> dict[str, int]:
     result_table.update( {name: data.location_id + offset for name, data in effect_mode_locations.items()})
     result_table.update( {name: data.location_id + offset for name, data in zen_ranksanity_locations.items()})
     result_table.update( {name: data.location_id + offset for name, data in effect_ranksanity_locations.items()})
-    result_table.update( {f"Made {4 * (n + 1)} T-Spins": 1000 + n + offset for n in range(49)})
-    result_table.update({f"Made {3 * (n + 1)} back-to-backs": 1050 + n + offset for n in range(49)})
-    result_table.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(49)})
-    result_table.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(49)})
-    result_table.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(19)})
+    result_table.update( {f"Made {4 * (n + 1)} T-Spins": 1000 + n + offset for n in range(50)})
+    result_table.update({f"Made {3 * (n + 1)} back-to-backs": 1050 + n + offset for n in range(50)})
+    result_table.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(50)})
+    result_table.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(50)})
+    result_table.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(20)})
     #result_table.update({f"Made a 4-combo back-to-back {1 * (n + 1)} times": 1250 + n + offset for n in range(49)})
-    result_table.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(19)})
-    result_table.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(49)})
-    result_table.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(24)})
-    result_table.update({f"Made {1 * (n + 1)} decahexatris": 1450 + n + offset for n in range(24)})
-    result_table.update({f"Made {1 * (n + 1)} perfectris": 1500 + n + offset for n in range(19)})
-    result_table.update({f"Made {1 * (n + 1)} ultimatris": 1550 + n + offset for n in range(14)})
-    result_table.update({f"Made {1 * (n + 1)} kirbtris": 1600 + n + offset for n in range(9)})
+    result_table.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(20)})
+    result_table.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(50)})
+    result_table.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(25)})
+    result_table.update({f"Made {1 * (n + 1)} decahexatris": 1450 + n + offset for n in range(25)})
+    result_table.update({f"Made {1 * (n + 1)} perfectris": 1500 + n + offset for n in range(20)})
+    result_table.update({f"Made {1 * (n + 1)} ultimatris": 1550 + n + offset for n in range(15)})
+    result_table.update({f"Made {1 * (n + 1)} kirbtris": 1600 + n + offset for n in range(10)})
     return result_table
 
 

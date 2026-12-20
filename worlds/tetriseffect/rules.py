@@ -158,11 +158,7 @@ def ApplyTrickRule(world: TECWorld, location_id: int, option: int, option_num: i
 
     # This only has effect if spread was set to fixed
     nat_add: float
-    if option_num == 0 or option_num == 3 or option_num == 6: nat_add = 4
-    elif option_num == 1 or option_num == 2 or option_num == 8: nat_add = 3
-    elif option_num == 10: nat_add = 1
-    elif option_num == 11: nat_add = 0.5
-    else: nat_add = 2
+
 
     # Puts a zone requirement on zone locations
     if option_num >= 6: zone = Has("Zone Unlock")
@@ -170,20 +166,27 @@ def ApplyTrickRule(world: TECWorld, location_id: int, option: int, option_num: i
 
 
 
-    for n in range(1, option):
+    for n in range(1, option+1):
         location = world.get_location(world.location_id_to_name[location_id + n-1])
+        if world.options.trick_location_spread.value == 1: 
+            add = (world.options.stage_clears_required_to_goal.value / option) * n
+        else:
+            if option_num == 0 or option_num == 3 or option_num == 6: nat_add = 4
+            elif option_num == 1 or option_num == 2 or option_num == 8: nat_add = 3
+            elif option_num == 10: nat_add = 1
+            elif option_num == 11: nat_add = 0.5
+            else: nat_add = 2
+            add = (n / nat_add) + 1
+        stage_requirement = math.floor(add)
+
         if option == 1: option = 2 # Avoids placing single checks into the last stage unlock, instead placing it at the halfway point
-        if world.options.trick_location_spread.value == 0: world.set_rule(location, GetStagesRule(math.floor(n / nat_add) + 1, world.options.include_effect.value==1, world.options.unlock_method.value == 0) & zone)
-        else: world.set_rule(location, GetStagesRule(math.floor(world.options.stage_clears_required_to_goal.value / option) * n, world.options.include_effect.value==1, world.options.unlock_method.value == 0) & zone)
+        world.set_rule(location, GetStagesRule(stage_requirement, world.options.include_effect.value==1, world.options.unlock_method.value == 0) & zone)
 
 
 def GetStagesRule(required: int, effect: bool, is_individual: bool):
     if is_individual:
-    #    if effect:
         return HasFromListUnique('The Deep Unlock','Pharaoh\'s Code Unlock','Karma Wheel Unlock', 'Jellyfish Chorus Unlock','Da Vinci Unlock','Prayer Circles Unlock','Ritual Passion Unlock', 'Deserted Unlock','Dolphin Surf Unlock','Downtown Jazz Unlock','Spirit Canyon Unlock', 'Jewel Veil Unlock','Forest Dawn Unlock','Kaleidoscope Unlock','Turtle Dreams Unlock','Celebration Unlock', 'Sunset Breeze Unlock','Aurora Peak Unlock','Zen Blossoms Unlock','Ying & Yang Unlock','Hula Soul Unlock', 'Starfall Unlock','Balloon High Unlock','Mermaid Cove Unlock','Orbit Unlock','Stratosphere Unlock','Effect: Marathon Mode Unlock', 'Effect: Zone Marathon Mode Unlock', 'Effect: Ultra Mode Unlock', 'Effect: Sprint Mode Unlock', 'Effect: Master Mode Unlock', 'Effect: Classic Score Attack Mode Unlock', 'Effect: Chill Marathon Mode Unlock', 'Effect: Quick Play Mode Unlock', 
                 'Effect: Playlist (Sea) Mode Unlock', 'Effect: Playlist (Wind) Mode Unlock', 'Effect: Playlist (World) Mode Unlock', 'Effect: All Clear Mode Unlock', 'Effect: Combo Mode Unlock', 'Effect: Target Mode Unlock', 'Effect: Countdown Mode Unlock', 'Effect: Purify Mode Unlock', 'Effect: Mystery Mode Unlock', count=required)
-    #    else:
-    #        return HasFromListUnique('The Deep Unlock','Pharaoh\'s Code Unlock','Karma Wheel Unlock', 'Jellyfish Chorus Unlock','Da Vinci Unlock','Prayer Circles Unlock','Ritual Passion Unlock', 'Deserted Unlock','Dolphin Surf Unlock','Downtown Jazz Unlock','Spirit Canyon Unlock', 'Jewel Veil Unlock','Forest Dawn Unlock','Kaleidoscope Unlock','Turtle Dreams Unlock','Celebration Unlock', 'Sunset Breeze Unlock','Aurora Peak Unlock','Zen Blossoms Unlock','Ying & Yang Unlock','Hula Soul Unlock', 'Starfall Unlock','Balloon High Unlock','Mermaid Cove Unlock','Orbit Unlock','Stratosphere Unlock', count=required)
     else:
         return HasFromListUnique('Area 1 Unlock', 'Area 2 Unlock', 'Area 3 Unlock', 'Area 4 Unlock', 'Area 5 Unlock', 'Area 6 Unlock', 'Effect: Classic Modes Unlock', 'Effect: Relax Modes Unlock', 'Effect: Focus Modes Unlock', 'Effect: Adventurous Modes Unlock', count=round(required/4.3))
 
