@@ -57,14 +57,19 @@ effect_regions = {
     'Mystery':              4,
 }
 
+def obtain_effect_region(name: str):
+    for region, group in effect_regions.items():
+        if region in name: 
+            return group
+    return 0
 
+def obtain_effect_region_name(name: str):
+    for region, _ in effect_regions.items():
+        if region in name: 
+            return region
+    return name
 
 def is_effect_mode_exluded(name: str, group_id: int, exclude_list: set[str]):
-    print(name, name in exclude_list or (
-        (group_id == 1 and "Classic" in exclude_list) or
-        (group_id == 2 and "Relax" in exclude_list) or
-        (group_id == 3 and "Focus" in exclude_list) or
-        (group_id == 4 and "Adventorous" in exclude_list)))
     # if name not in excluded list AND group not in excluded list
     return name in exclude_list or (
         (group_id == 1 and "Classic" in exclude_list) or
@@ -79,12 +84,12 @@ def better_make_regions(world: TECWorld):
     world.multiworld.regions += [root]
     story_areas = [Region(f"Area {num}", world.player, world.multiworld) for num in range(1,7)]
     for region in story_areas:
-        print(region.name)
+        #print(region.name)
         root.connect(region, f"{region.name} Access")
         world.multiworld.regions += [region]
     for stage_region, area in {Region(name, world.player, world.multiworld): reg for name, reg in zen_regions.items()}.items():
         world.multiworld.regions += [stage_region]
-        print(stage_region.name)
+        #print(stage_region.name)
         if stage_region.name == "Metamorphosis":
             root.connect(stage_region, f"{stage_region.name} Stage Access")
             continue
@@ -97,10 +102,10 @@ def make_effect_regions(world: TECWorld):
         root.connect(region, f"{region.name} Mode Group Access")
         world.multiworld.regions += [region]
     mode_regions = {Region(name, world.player, world.multiworld): area for name, area in get_effect_regions(world).items()}
-    print(len(mode_regions))
+    #print(len(mode_regions))
     for mode, group in mode_regions.items():
         region_groups[group-1].connect(mode, f"{mode.name} Access")
-        print(mode.name)
+        #print(mode.name)
         world.multiworld.regions += [mode]
 
 def get_effect_regions(world: TECWorld) -> dict[str, int]:

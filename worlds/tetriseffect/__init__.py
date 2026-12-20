@@ -23,9 +23,12 @@ class TECWorld(World):
         if not self.options.include_effect.value and self.options.stage_clears_required_to_goal.value > 26:
             print("Player " + self.player_name + " has too many stage goals than there are available. Reducing to 26...") 
             self.options.stage_clears_required_to_goal.value = 26
-        elif len(self.options.excluded_modes.value) + self.options.stage_clears_required_to_goal.value > 43:
+        elif 17 - len(regions.get_effect_regions_filtered(self)) + self.options.stage_clears_required_to_goal.value > 43:
             print("Player " + self.player_name + " has too many stage goals than there are available due to exlusions. Adjusting...") 
             self.options.stage_clears_required_to_goal.value -= len(self.options.excluded_modes.value)
+
+
+
 
     def create_item(self, name):
         item = TECItem(name, itemlist[name].priority, itemlist[name].item_id, self.player)

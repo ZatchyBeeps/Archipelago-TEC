@@ -80,44 +80,55 @@ def GetEndingAccessRuleGrouped(world: TECWorld):
 
 def effect_mode_reachable_rule(world: TECWorld, location: str):
     if location in get_effect_regions_filtered(world):
-        print("Should be reached:", location)
         return CanReachRegion(location, options=[OptionFilter(IncludeEffectMode, 1)])
     else: return False_()
 
 def create_zen_area_ranksanity_rules(world: TECWorld):
+    if world.options.unlock_method.value == 1:
+        for name, data in get_areas_ranksanities(world).items():
+            world.set_rule(world.get_location(name), And(
+                Has(f"{data.in_area} Unlock"),
+                find_if_zone_require(data.identifier)) )
+        return
+            
     for name, data in get_areas_ranksanities(world).items():
         stages_req = 1
         if "C Rank" in name or "B Rank" in name: stages_req = 2
         elif "A Rank" in name or "S Rank" in name: stages_req = 3
-        elif "SS Rank" in name: stages_req = 4
+        if "SS Rank" in name: stages_req = 4
 
         match data.in_area:
             case "Area 1":
                 if stages_req != 1: stages_req-=1
                 world.set_rule(world.get_location(name), And(
                     AtLeast(stages_req, CanReachRegion('The Deep'),CanReachRegion('Pharaoh\'s Code'),CanReachRegion('Karma Wheel')), 
-                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+                    find_if_zone_require(data.identifier)) )
             case "Area 2":
                 world.set_rule(world.get_location(name), And(
                     AtLeast(stages_req, CanReachRegion('Jellyfish Chorus'),CanReachRegion('Da Vinci'),CanReachRegion('Prayer Circles'),CanReachRegion('Ritual Passion')), 
-                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+                    find_if_zone_require(data.identifier)) )
             case "Area 3":
                 world.set_rule(world.get_location(name), And(
                     AtLeast(stages_req, CanReachRegion('Deserted'),CanReachRegion('Dolphin Surf'),CanReachRegion('Downtown Jazz'),CanReachRegion('Spirit Canyon')), 
-                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+                    find_if_zone_require(data.identifier)) )
             case "Area 4":
                 world.set_rule(world.get_location(name), And(
                     AtLeast(stages_req, CanReachRegion('Jewel Veil'),CanReachRegion('Forest Dawn'),CanReachRegion('Kaleidoscope'),CanReachRegion('Turtle Dreams'),CanReachRegion('Celebration')), 
-                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+                    find_if_zone_require(data.identifier)) )
             case "Area 5":
                 world.set_rule(world.get_location(name), And(
                     AtLeast(stages_req, CanReachRegion('Sunset Breeze'),CanReachRegion('Aurora Peak'),CanReachRegion('Zen Blossoms'),CanReachRegion('Ying & Yang'),CanReachRegion('Hula Soul')), 
-                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+                    find_if_zone_require(data.identifier)) )
             case "Area 6":
                 if "S Rank" in name: stages_req = 4
                 world.set_rule(world.get_location(name), And(
                     AtLeast(stages_req, CanReachRegion('Starfall'),CanReachRegion('Balloon High'),CanReachRegion('Mermaid Cove'),CanReachRegion('Orbit'),CanReachRegion('Stratosphere')), 
-                    Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)) )
+                    find_if_zone_require(data.identifier)) )
+
+def find_if_zone_require(rank: set[str]):
+    if "B Rank" in rank or "A Rank" in rank or "S Rank" in rank or "SS Rank" in rank: return Has("Zone Unlock", options=[OptionFilter(StartWithZone, 1)], filtered_resolution=True)
+    return True_()
+
 
 def create_oasis_region_rules(world: TECWorld):
     if world.options.unlock_method == 0:
@@ -128,7 +139,6 @@ def create_oasis_region_rules(world: TECWorld):
         for region_area in ["Classic", "Relax", "Focus", "Adventurous"]:
             if region_area in world.options.excluded_modes.value: continue
             entrance = world.get_entrance(f"{region_area} Mode Group Access")
-            print(entrance.name)
             world.set_rule(entrance, Has(f"Effect: {region_area} Modes Unlock"))
 
 def apply_trick_location_rules(world: TECWorld):
@@ -160,7 +170,7 @@ def ApplyTrickRule(world: TECWorld, location_id: int, option: int, option_num: i
 
 
 
-    for n in range(1, option + 1):
+    for n in range(1, option):
         location = world.get_location(world.location_id_to_name[location_id + n-1])
         if option == 1: option = 2 # Avoids placing single checks into the last stage unlock, instead placing it at the halfway point
         if world.options.trick_location_spread.value == 0: world.set_rule(location, GetStagesRule(math.floor(n / nat_add) + 1, world.options.include_effect.value==1, world.options.unlock_method.value == 0) & zone)

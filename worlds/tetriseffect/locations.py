@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from .__init__ import TECWorld
 
 from . import items, options
-from .regions import get_effect_regions
+from .regions import obtain_effect_region, is_effect_mode_exluded, obtain_effect_region_name
 
 class TECLocation(Location):
     game = "Tetris Effect: Connected"
@@ -122,35 +122,36 @@ def create_locations(world: TECWorld):
     world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", CanReachLocation("Metamorphosis Stage Cleared"), TECLocation, items.TECItem)
 
 def can_location_exist(world: TECWorld, location: str, type: int = 0):
-    match (type):
-        case 0: # Effect mode exclusions
+    #match (type):
+    #    case 0: # Effect mode exclusions
+    #        for mode in world.options.excluded_modes.value:
+    #            if mode in effect_mode_locations[location].identifier or mode == effect_mode_locations[location].in_area:
+    #                return False
+    #        print(f"Allowing {location} through")
+    #        return True
+    #    case 1: # Ranksanity max rank
             for mode in world.options.excluded_modes.value:
-                if mode in effect_mode_locations[location].identifier or mode == effect_mode_locations[location].in_area:
-                    return False
-            return True
-        case 1: # Ranksanity max rank
-            for mode in world.options.excluded_modes.value:
-                if mode in effect_ranksanity_locations[location].identifier or mode == effect_ranksanity_locations[location].in_area:
+                if is_effect_mode_exluded(obtain_effect_region_name(location), obtain_effect_region(location), world.options.excluded_modes.value):
                     return False
             return True
 
-    return False
+    #return False
 
 
 def get_available_ranksanities(world: TECWorld) -> Dict[str, TECLoc_Data]:
-    locations = zen_areas_ranksanity_basis
-    if world.options.ranksanity_limit >= 1: locations.update( zen_areas_ranksanity_B)
-    if world.options.ranksanity_limit >= 2: locations.update( zen_areas_ranksanity_A)
-    if world.options.ranksanity_limit >= 3: locations.update( zen_areas_ranksanity_S)
-    if world.options.ranksanity_limit >= 4: locations.update( zen_areas_ranksanity_SS)
+    locations = zen_areas_ranksanity_basis.copy()
+    if world.options.ranksanity_limit.value >= 1: locations.update( zen_areas_ranksanity_B)
+    if world.options.ranksanity_limit.value >= 2: locations.update( zen_areas_ranksanity_A)
+    if world.options.ranksanity_limit.value >= 3: locations.update( zen_areas_ranksanity_S)
+    if world.options.ranksanity_limit.value >= 4: locations.update( zen_areas_ranksanity_SS)
     return locations
 
 def get_available_effect_ranksanities(world: TECWorld) -> dict[str, TECLoc_Data]:
     locations = {name: data for name, data in effect_ranksanity_locations.items() if "E Rank" in data.identifier or "D Rank" in data.identifier or "C Rank" in data.identifier}
-    if world.options.effect_ranksanity_limit >= 1: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "B Rank" in data.identifier})
-    if world.options.effect_ranksanity_limit >= 2: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "A Rank" in data.identifier})
-    if world.options.effect_ranksanity_limit >= 3: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "S Rank" in data.identifier})
-    if world.options.effect_ranksanity_limit >= 4: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "SS Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 1: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "B Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 2: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "A Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 3: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "S Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 4: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "SS Rank" in data.identifier})
     return locations
 
 
