@@ -135,9 +135,7 @@ class AllowTricksOnEffectMode(Choice):
     default = 0
 
 class TSpinsAmmount(Range):
-    """How many locations there will be by doing 4 t-spins of any kind
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
+    """How many locations there will be by doing 4 t-spins of any kind"""
     display_name = "Do 4 T-Spins"
     range_start = 0
     range_end = 50
@@ -145,28 +143,22 @@ class TSpinsAmmount(Range):
 
 class BackToBackAmmouont(Range):
     """How many locations there will be for doing 3 back-to-backs. Back-to-backs 
-    are counted by doing 2 or more consecutive t-spins, mini t-spin or Tetris
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
+    are counted by doing 2 or more consecutive t-spins, mini t-spin or Tetris"""
     display_name = "Do 3 back-to-backs"
     range_start = 0
     range_end = 50
     default = 5
 
 class TetrisAmmount(Range):
-    """How many locations there will be by doing 6 Tetris line clears (4 lines)
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
+    """How many locations there will be by doing 6 Tetris line clears (4 lines)"""
     display_name = "Do 6 Tetris line clears"
     range_start = 0
     range_end = 50
     default = 15
 
 class ComboAmmount(Range):
-    """How many locations there will be by doing a 4 combo (clear at least 1 line 
-    4 consecutive times)
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
+    """How many locations there will be by reaching a 4 combo (clear at least 1 line 
+    *5* consecutive times, the first line clear does not count towards combo amount)"""
     display_name = "Achieve a 4 combo"
     range_start = 0
     range_end = 50
@@ -174,30 +166,15 @@ class ComboAmmount(Range):
 
 class AllClearAmmount(Range):
     """How many locations there will be by achieving an All Clear (the game 
-    board is emptied by the player)
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
+    board is emptied by the player)"""
     display_name = "Achieve an all clear "
     range_start = 0
     range_end = 20
     default = 0
 
-class ConsBackToBackAmmount(Range):
-    """How many locations there will be by achieving a back-to-back 3 combo 
-    (do 4 t-spins, mini t-spin or Tetris in a row, the combo starts from 
-    the second consecutive clear (hence it being called a 3 combo))
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
-    display_name = "Do 4 consecutive back-to-backs"
-    range_start = 0
-    range_end = 50
-    default = 2
-
 class TSpinTripleAmmount(Range):
     """How many locations there will be by doing a T-Spin triple. T-Spin 
-    triples are advanced so make sure you at least know how to set them up
-    
-    (Note: Trick locations are logically spread to 4 per stage)"""
+    triples are advanced so make sure you at least know how to set them up"""
     display_name = "Do a T-Spin triple"
     range_start = 0
     range_end = 20
@@ -278,13 +255,12 @@ class TrickLocationSpread(Choice):
     - **Fixed:** Each level unlock will logically make the following amount 
     of locations available: 4 Tetrises, 3 T Spins, 3 back-to-back, 4 combo, 
     2 all clears, 2 TST, 4 octotris, 3 dodecatris, 2 decahexatris, 
-    2 perfectris, 1 ultimatris, 1 kirbtris (every 2 levels). If goal requires
-    less than 15 levels, you may goal before all locations become available.
+    2 perfectris, 1 ultimatris, 1 kirbtris (every 2 levels). If an option is
+    set to max and stages to goal is less than 20, this will result in an error.
     - **Goal Even:** Locations will be spread through a calculation with the 
-    ammount of levels to goal and your options. If goal ammount is low and
-    one of the trick location options is set to a high number, this will result
-    on huge ammount of locations in logic per level and, therefore, a lot 
-    of level replaying."""
+    ammount of levels to goal and your options. Can result on smaller spheres and
+    less active gameplay with low location amounts, or the opposite with higher
+    or max locations."""
     display_name = "Trick Locations Spread Type"
     rich_text_doc = True
     option_fixed = 0
@@ -306,8 +282,9 @@ tec_option_groups = [
         TetrisAmmount,
         ComboAmmount,
         AllClearAmmount,
-        ConsBackToBackAmmount,
         TSpinTripleAmmount,
+    ]),
+    OptionGroup("Zone Locations", [
         ZoneTricksBehaviour,
         OctotrisAmmount,
         DodecatrisAmmount,
@@ -341,7 +318,6 @@ class TECGameOptions(PerGameCommonOptions):
     tetrisclear_locations_num: TetrisAmmount
     combo_locations_num: ComboAmmount
     all_clear_locations_num: AllClearAmmount
-    #combo_backtoback_n: ConsBackToBackAmmount
     tspin_triple_locations_num: TSpinTripleAmmount
     zone_locations_behaviour: ZoneTricksBehaviour
     octotris_locations_num: OctotrisAmmount
