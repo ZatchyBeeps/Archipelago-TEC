@@ -1,13 +1,10 @@
 from __future__ import annotations
-# pyright: ignore_all
 
-import dataclasses
 from typing import NamedTuple, TYPE_CHECKING, Dict
 
 from BaseClasses import Location
-from rule_builder.field_resolvers import FromOption
 from rule_builder.options import OptionFilter
-from rule_builder.rules import And, AtLeast, CanReachLocation, CanReachRegion, False_, Has, HasAll, HasAny, HasAnyCount, Rule, True_, HasFromListUnique, Or
+from rule_builder.rules import And, CanReachLocation, CanReachRegion, Has, HasAll, HasAny, HasAnyCount, Rule, True_, HasFromListUnique, Or
 
 if TYPE_CHECKING:
     from .__init__ import TECWorld
@@ -96,7 +93,6 @@ def create_locations(world: TECWorld):
                 world.set_rule(rank_location, GetScoreReqRule(world, data.identifier))
 
         if world.options.include_effect and world.options.effect_ranksanity_limit != 5:
-            print("Applying effect ranksanities")
             for name, data in get_available_effect_ranksanities(world).items():
                 if not can_location_exist(world, name, 1): continue
                 region = world.get_region(data.region)
@@ -108,7 +104,6 @@ def create_locations(world: TECWorld):
     trick_locations.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(world.options.tetrisclear_locations_num.value)})
     trick_locations.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(world.options.combo_locations_num.value)})
     trick_locations.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(world.options.all_clear_locations_num.value)})
-    #trick_locations.update({f"Made a 4-combo back-to-back {1 * (n + 1)} times": 1250 + n + offset for n in range(world.options.combo_backtoback_n)})
     trick_locations.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(world.options.tspin_triple_locations_num.value)})
     trick_locations.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(world.options.octotris_locations_num.value)})
     trick_locations.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(world.options.dodecatris_locations_num.value)})
@@ -156,7 +151,6 @@ def get_location_table() -> dict[str, int]:
     result_table.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(50)})
     result_table.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(50)})
     result_table.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(20)})
-    #result_table.update({f"Made a 4-combo back-to-back {1 * (n + 1)} times": 1250 + n + offset for n in range(49)})
     result_table.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(20)})
     result_table.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(50)})
     result_table.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(25)})
@@ -171,33 +165,33 @@ def get_location_table() -> dict[str, int]:
 # We use the location data to set on which level the location belongs to, and to what area said location goes into
 # Through rule definition the multiworld will know if the levels are reachable by having an area, or individually by having the level
 base_locations = {
-    'The Deep Stage Cleared':             TECLoc_Data( 10, "The Deep", "Area 1", {}),
-    'Pharaoh\'s Code Stage Cleared':      TECLoc_Data( 11, "Pharaoh\'s Code", "Area 1", {}),
-    'Karma Wheel Stage Cleared':          TECLoc_Data( 12, "Karma Wheel", "Area 1", {}),
-    'Jellyfish Chorus Stage Cleared':     TECLoc_Data( 13, "Jellyfish Chorus", "Area 2", {}),
-    'Da Vinci Stage Cleared':             TECLoc_Data( 14, "Da Vinci", "Area 2", {}),
-    'Prayer Circles Stage Cleared':       TECLoc_Data( 15, "Prayer Circles", "Area 2", {}),
-    'Ritual Passion Stage Cleared':       TECLoc_Data( 16, "Ritual Passion", "Area 2", {}),
-    'Deserted Stage Cleared':             TECLoc_Data( 17, "Deserted", "Area 3", {}),
-    'Dolphin Surf Stage Cleared':         TECLoc_Data( 18, "Dolphin Surf", "Area 3", {}),
-    'Downtown Jazz Stage Cleared':        TECLoc_Data( 19, "Downtown Jazz", "Area 3", {}),
-    'Spirit Canyon Stage Cleared':        TECLoc_Data( 20, "Spirit Canyon", "Area 3", {}),
-    'Jewel Veil Stage Cleared':           TECLoc_Data( 21, "Jewel Veil", "Area 4", {}),
-    'Forest Dawn Stage Cleared':          TECLoc_Data( 22, "Forest Dawn", "Area 4", {}),
-    'Kaleidoscope Stage Cleared':         TECLoc_Data( 23, "Kaleidoscope", "Area 4", {}),
-    'Turtle Dreams Stage Cleared':        TECLoc_Data( 24, "Turtle Dreams", "Area 4", {}),
-    'Celebration Stage Cleared':          TECLoc_Data( 25, "Celebration", "Area 4", {}),
-    'Sunset Breeze Stage Cleared':        TECLoc_Data( 26, "Sunset Breeze", "Area 5", {}),
-    'Aurora Peak Stage Cleared':          TECLoc_Data( 27, "Aurora Peak", "Area 5", {}),
-    'Zen Blossoms Stage Cleared':         TECLoc_Data( 28, "Zen Blossoms", "Area 5", {}),
-    'Ying & Yang Stage Cleared':          TECLoc_Data( 29, "Ying & Yang", "Area 5", {}),
-    'Hula Soul Stage Cleared':            TECLoc_Data( 30, "Hula Soul", "Area 5", {}),
-    'Starfall Stage Cleared':             TECLoc_Data( 31, "Starfall", "Area 6", {}),
-    'Balloon High Stage Cleared':         TECLoc_Data( 32, "Balloon High", "Area 6", {}),
-    'Mermaid Cove Stage Cleared':         TECLoc_Data( 33, "Mermaid Cove", "Area 6", {}),
-    'Orbit Stage Cleared':                TECLoc_Data( 34, "Orbit", "Area 6", {}),
-    'Stratosphere Stage Cleared':         TECLoc_Data( 35, "Stratosphere", "Area 6", {}),
-    'Metamorphosis Stage Cleared':        TECLoc_Data( 36, "Metamorphosis", None, {})
+    'The Deep Stage Cleared':             TECLoc_Data( 10, "The Deep", "Area 1", {""}),
+    'Pharaoh\'s Code Stage Cleared':      TECLoc_Data( 11, "Pharaoh\'s Code", "Area 1", {""}),
+    'Karma Wheel Stage Cleared':          TECLoc_Data( 12, "Karma Wheel", "Area 1", {""}),
+    'Jellyfish Chorus Stage Cleared':     TECLoc_Data( 13, "Jellyfish Chorus", "Area 2", {""}),
+    'Da Vinci Stage Cleared':             TECLoc_Data( 14, "Da Vinci", "Area 2", {""}),
+    'Prayer Circles Stage Cleared':       TECLoc_Data( 15, "Prayer Circles", "Area 2", {""}),
+    'Ritual Passion Stage Cleared':       TECLoc_Data( 16, "Ritual Passion", "Area 2", {""}),
+    'Deserted Stage Cleared':             TECLoc_Data( 17, "Deserted", "Area 3", {""}),
+    'Dolphin Surf Stage Cleared':         TECLoc_Data( 18, "Dolphin Surf", "Area 3", {""}),
+    'Downtown Jazz Stage Cleared':        TECLoc_Data( 19, "Downtown Jazz", "Area 3", {""}),
+    'Spirit Canyon Stage Cleared':        TECLoc_Data( 20, "Spirit Canyon", "Area 3", {""}),
+    'Jewel Veil Stage Cleared':           TECLoc_Data( 21, "Jewel Veil", "Area 4", {""}),
+    'Forest Dawn Stage Cleared':          TECLoc_Data( 22, "Forest Dawn", "Area 4", {""}),
+    'Kaleidoscope Stage Cleared':         TECLoc_Data( 23, "Kaleidoscope", "Area 4", {""}),
+    'Turtle Dreams Stage Cleared':        TECLoc_Data( 24, "Turtle Dreams", "Area 4", {""}),
+    'Celebration Stage Cleared':          TECLoc_Data( 25, "Celebration", "Area 4", {""}),
+    'Sunset Breeze Stage Cleared':        TECLoc_Data( 26, "Sunset Breeze", "Area 5", {""}),
+    'Aurora Peak Stage Cleared':          TECLoc_Data( 27, "Aurora Peak", "Area 5", {""}),
+    'Zen Blossoms Stage Cleared':         TECLoc_Data( 28, "Zen Blossoms", "Area 5", {""}),
+    'Ying & Yang Stage Cleared':          TECLoc_Data( 29, "Ying & Yang", "Area 5", {""}),
+    'Hula Soul Stage Cleared':            TECLoc_Data( 30, "Hula Soul", "Area 5", {""}),
+    'Starfall Stage Cleared':             TECLoc_Data( 31, "Starfall", "Area 6", {""}),
+    'Balloon High Stage Cleared':         TECLoc_Data( 32, "Balloon High", "Area 6", {""}),
+    'Mermaid Cove Stage Cleared':         TECLoc_Data( 33, "Mermaid Cove", "Area 6", {""}),
+    'Orbit Stage Cleared':                TECLoc_Data( 34, "Orbit", "Area 6", {""}),
+    'Stratosphere Stage Cleared':         TECLoc_Data( 35, "Stratosphere", "Area 6", {""}),
+    'Metamorphosis Stage Cleared':        TECLoc_Data( 36, "Metamorphosis", None, {""})
 }
 
 effect_mode_locations = {
@@ -223,13 +217,12 @@ effect_mode_locations = {
 # This one is just for reference, we wanna dynamically create these
 # Location id is the start for each one, with a limit of 50 locations each
 misc_locations = {
-    "Made 4 T-Spins":                  TECLoc_Data( 1000, "Menu", None, {}), 
-    "Made 3 back-to-backs":            TECLoc_Data( 1050, "Menu", None, {}), 
-    "Made 6 Tetris line clears":       TECLoc_Data( 1100, "Menu", None, {}), 
-    "Made an 4 line combo 1 times":             TECLoc_Data( 1150, "Menu", None, {}), 
-    "Made 1 all clear":                   TECLoc_Data( 1200, "Menu", None, {}), 
-    #"Made a 4-combo back-to-back 1 times": TECLoc_Data( 1250, "Menu", None, {}), 
-    "Made 1 T-spin triple":                TECLoc_Data( 1300, "Menu", None, {}), 
+    "Made 4 T-Spins":                  TECLoc_Data( 1000, "Menu", None, {""}), 
+    "Made 3 back-to-backs":            TECLoc_Data( 1050, "Menu", None, {""}), 
+    "Made 6 Tetris line clears":       TECLoc_Data( 1100, "Menu", None, {""}), 
+    "Made an 4 line combo 1 times":             TECLoc_Data( 1150, "Menu", None, {""}), 
+    "Made 1 all clear":                   TECLoc_Data( 1200, "Menu", None, {""}), 
+    "Made 1 T-spin triple":                TECLoc_Data( 1300, "Menu", None, {""}), 
     "Made 1 octotris":                    TECLoc_Data( 1350, "Menu", None, {"Zone"}), 
     "Made 1 dodecatris":                   TECLoc_Data( 1400, "Menu", None, {"Zone"}), 
     "Made 1 decahexatris":                 TECLoc_Data( 1450, "Menu", None, {"Zone"}), 

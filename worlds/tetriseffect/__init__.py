@@ -1,4 +1,3 @@
-from rule_builder.field_resolvers import FromOption
 from worlds.AutoWorld import WebWorld, World
 from Options import OptionError
 from .options import TECGameOptions, tec_option_groups
@@ -70,7 +69,7 @@ class TECWorld(World):
                 effect_items = effect_groups
                 for value in self.options.excluded_modes.value:
                     if value not in effect_groups: continue
-                    effect_items.remove(value) # This will need some kind of validation
+                    effect_items.remove(value) # Hi if you're seeing this through an error that means I failed and that I would like to explode as soon as I hear about it
                 items_to_create += effect_items
 
         if not self.options.start_with_zone:
@@ -94,10 +93,10 @@ class TECWorld(World):
 
     def create_regions(self):
         regions.make_regions(self)
+        regions.make_effect_regions(self)
         locations.create_locations(self)
 
     def set_rules(self):
-        #rules.create_rules(self)
         rules.create_zen_region_rules(self)
 
         if self.options.include_effect.value:

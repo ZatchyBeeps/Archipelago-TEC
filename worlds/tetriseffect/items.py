@@ -93,7 +93,7 @@ itemlist = {
     'Lines Trap':                           TItemInfo(200,   ItemClassification.trap),
     'Giant Mino Trap':                      TItemInfo(201,   ItemClassification.trap),
     'Broken Mino Trap':                     TItemInfo(202,   ItemClassification.trap),
-    'Zone Trap':                            TItemInfo(203,   ItemClassification.trap), # Untested method, may remove
+    'Zone Trap':                            TItemInfo(203,   ItemClassification.trap),
     'Ghost Piece Trap':                     TItemInfo(204,   ItemClassification.trap),
     'Hold Trap':                            TItemInfo(205,   ItemClassification.trap),
     'Queue Trap':                           TItemInfo(206,   ItemClassification.trap),
@@ -104,7 +104,6 @@ itemlist = {
 
 
 
-    # Don't implement these until I figure out a way to prevent scores from getting saved, so it doesn't taint the player's records on their save file
     'Bonus points':                         TItemInfo(210,   ItemClassification.useful), 
     'Zone charge bonus':                    TItemInfo(211,   ItemClassification.useful),
     
