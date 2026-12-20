@@ -3,12 +3,14 @@ from __future__ import annotations
 from typing import NamedTuple, TYPE_CHECKING, Dict
 
 from BaseClasses import Location
-from rule_builder.rules import CanReachRegion, Has
+from rule_builder.options import OptionFilter
+from rule_builder.rules import And, CanReachLocation, CanReachRegion, Has, HasAll, HasAny, HasAnyCount, Rule, True_, HasFromListUnique, Or
 
 if TYPE_CHECKING:
     from .__init__ import TECWorld
 
-from . import items
+from . import items, options
+from .regions import obtain_effect_region, is_effect_mode_exluded, obtain_effect_region_name
 
 class TECLocation(Location):
     game = "Tetris Effect: Connected"
@@ -16,12 +18,55 @@ class TECLocation(Location):
 
 offset = 57000
 
+def GetScoreReqRule(world: TECWorld, rank: set[str]) -> Rule:
+    # This is for later, it just makes a foundation for when I implement minosanity
+    mino_rule: Rule = True_()
+    if world.options.is_minosanity.value:
+        match rank:
+            case "C Rank":
+                mino_rule = HasFromListUnique('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock', 'I Mino Piece Unlock', count=2)
+            case "B Rank":
+                mino_rule = And(
+                                Has("I Mino Piece Unlock"),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 1)]
+                        ) | And (
+                                Or(
+                                    Has("T Mino Piece Unlock"), 
+                                    Has("I Mino Piece Unlock")
+                                ),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 0)]
+                            )
+            case "A Rank":
+                mino_rule = And(
+                                Has("I Mino Piece Unlock"),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 1)]
+                        ) | And (
+                                And(
+                                    Has("T Mino Piece Unlock"), 
+                                    Has("I Mino Piece Unlock")
+                                ),
+                                HasAny('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock'),
+                                #options=[OptionFilter(options.EasyMode, 0)]
+                            )
+            case "S Rank":
+                mino_rule = Has("I Mino Piece Unlock") & HasFromListUnique('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock', count=4)
+            case "SS Rank":
+                mino_rule = HasAll('T Mino Piece Unlock', 'Z Mino Piece Unlock', 'S Mino Piece Unlock', 'O Mino Piece Unlock', 'L Mino Piece Unlock', 'J Mino Piece Unlock')
+
+    if "C Rank" in rank: zone_rule = True_()
+    else: zone_rule: Rule = Has("Zone Unlock", options=[OptionFilter(options.StartWithZone, 0)], filtered_resolution=True)
+
+    return And(zone_rule, mino_rule)
+
 
 class TECLoc_Data(NamedTuple):
     location_id: int
-    region: str | None
+    region: str
     in_area: str | None
-    identifier: list[str]
+    identifier: set[str]
 
     
 def create_locations(world: TECWorld):
@@ -29,14 +74,14 @@ def create_locations(world: TECWorld):
     for name, data in base_locations.items():
         region = world.get_region(data.region)
         region.locations.append(TECLocation(world.player, name, data.location_id + offset, region))
-        region.add_event(f"{data.region} Cleared", "Stage Cleared", lambda state: state.can_reach_region(data.region, world.player), TECLocation, items.TECItem, show_in_spoiler=True)
+        region.add_event(f"{data.region} Cleared", "Stage Cleared", CanReachRegion(data.region), TECLocation, items.TECItem, show_in_spoiler=True)
 
     if world.options.include_effect:
         for name, data in effect_mode_locations.items():
             if not can_location_exist(world, name, 0): continue
             region = world.get_region(data.region)
             region.locations.append(TECLocation(world.player, name, data.location_id + offset, region))
-            region.add_event(f"Effect: {data.region} Cleared", "Stage Cleared", lambda state: state.can_reach_region(data.region, world.player), TECLocation, items.TECItem, show_in_spoiler=True)
+            region.add_event(f"Effect: {data.region} Cleared", "Stage Cleared", CanReachRegion(data.region), TECLocation, items.TECItem, show_in_spoiler=True)
 
 
     if world.options.enable_ranksanity:
@@ -44,11 +89,10 @@ def create_locations(world: TECWorld):
             region = world.get_region(data.region)
             rank_location = TECLocation(world.player, name, data.location_id + offset, region)
             region.locations.append(rank_location)
-            if not world.options.start_with_zone and ("B Rank" in data.identifier or "A Rank" in data.identifier or "S Rank" in data.identifier or "SS Rank" in data.identifier):
-                world.set_rule(rank_location, lambda state: state.has("Zone Unlock", world.player))
+            if not ("E Rank" in data.identifier or "D Rank" in data.identifier):
+                world.set_rule(rank_location, GetScoreReqRule(world, data.identifier))
 
         if world.options.include_effect and world.options.effect_ranksanity_limit != 5:
-            print("Applying effect ranksanities")
             for name, data in get_available_effect_ranksanities(world).items():
                 if not can_location_exist(world, name, 1): continue
                 region = world.get_region(data.region)
@@ -60,7 +104,6 @@ def create_locations(world: TECWorld):
     trick_locations.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(world.options.tetrisclear_locations_num.value)})
     trick_locations.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(world.options.combo_locations_num.value)})
     trick_locations.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(world.options.all_clear_locations_num.value)})
-    #trick_locations.update({f"Made a 4-combo back-to-back {1 * (n + 1)} times": 1250 + n + offset for n in range(world.options.combo_backtoback_n)})
     trick_locations.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(world.options.tspin_triple_locations_num.value)})
     trick_locations.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(world.options.octotris_locations_num.value)})
     trick_locations.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(world.options.dodecatris_locations_num.value)})
@@ -71,41 +114,30 @@ def create_locations(world: TECWorld):
 
     root.locations += [TECLocation(world.player, name, data, root) for name, data in trick_locations.items()]
 
-    world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", lambda state: state.has("Metamorphosis Unlock", world.player), TECLocation, items.TECItem)
-
-    world.set_rule(world.get_entrance("Metamorphosis Stage Access"),lambda state: state.has("Stage Cleared", world.player, 26))
-
+    world.get_region("Metamorphosis").add_event("Zen Mode Cleared", "Victory", CanReachLocation("Metamorphosis Stage Cleared"), TECLocation, items.TECItem)
 
 def can_location_exist(world: TECWorld, location: str, type: int = 0):
-    match (type):
-        case 0: # Effect mode exclusions
             for mode in world.options.excluded_modes.value:
-                if mode in effect_mode_locations[location].identifier or mode == effect_mode_locations[location].in_area:
-                    return False
-            return True
-        case 1: # Ranksanity max rank
-            for mode in world.options.excluded_modes.value:
-                if mode in effect_ranksanity_locations[location].identifier or mode == effect_ranksanity_locations[location].in_area:
+                if is_effect_mode_exluded(obtain_effect_region_name(location), obtain_effect_region(location), world.options.excluded_modes.value):
                     return False
             return True
 
-    return False
 
 
 def get_available_ranksanities(world: TECWorld) -> Dict[str, TECLoc_Data]:
-    locations = zen_areas_ranksanity_basis
-    if world.options.ranksanity_limit >= 1: locations.update( zen_areas_ranksanity_B)
-    if world.options.ranksanity_limit >= 2: locations.update( zen_areas_ranksanity_A)
-    if world.options.ranksanity_limit >= 3: locations.update( zen_areas_ranksanity_S)
-    if world.options.ranksanity_limit >= 4: locations.update( zen_areas_ranksanity_SS)
+    locations = zen_areas_ranksanity_basis.copy()
+    if world.options.ranksanity_limit.value >= 1: locations.update( zen_areas_ranksanity_B)
+    if world.options.ranksanity_limit.value >= 2: locations.update( zen_areas_ranksanity_A)
+    if world.options.ranksanity_limit.value >= 3: locations.update( zen_areas_ranksanity_S)
+    if world.options.ranksanity_limit.value >= 4: locations.update( zen_areas_ranksanity_SS)
     return locations
 
 def get_available_effect_ranksanities(world: TECWorld) -> dict[str, TECLoc_Data]:
     locations = {name: data for name, data in effect_ranksanity_locations.items() if "E Rank" in data.identifier or "D Rank" in data.identifier or "C Rank" in data.identifier}
-    if world.options.effect_ranksanity_limit >= 1: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "B Rank" in data.identifier})
-    if world.options.effect_ranksanity_limit >= 2: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "A Rank" in data.identifier})
-    if world.options.effect_ranksanity_limit >= 3: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "S Rank" in data.identifier})
-    if world.options.effect_ranksanity_limit >= 4: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "SS Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 1: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "B Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 2: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "A Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 3: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "S Rank" in data.identifier})
+    if world.options.effect_ranksanity_limit.value >= 4: locations.update( {name: data for name, data in effect_ranksanity_locations.items() if "SS Rank" in data.identifier})
     return locations
 
 
@@ -114,19 +146,18 @@ def get_location_table() -> dict[str, int]:
     result_table.update( {name: data.location_id + offset for name, data in effect_mode_locations.items()})
     result_table.update( {name: data.location_id + offset for name, data in zen_ranksanity_locations.items()})
     result_table.update( {name: data.location_id + offset for name, data in effect_ranksanity_locations.items()})
-    result_table.update( {f"Made {4 * (n + 1)} T-Spins": 1000 + n + offset for n in range(49)})
-    result_table.update({f"Made {3 * (n + 1)} back-to-backs": 1050 + n + offset for n in range(49)})
-    result_table.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(49)})
-    result_table.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(49)})
-    result_table.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(19)})
-    #result_table.update({f"Made a 4-combo back-to-back {1 * (n + 1)} times": 1250 + n + offset for n in range(49)})
-    result_table.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(19)})
-    result_table.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(49)})
-    result_table.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(24)})
-    result_table.update({f"Made {1 * (n + 1)} decahexatris": 1450 + n + offset for n in range(24)})
-    result_table.update({f"Made {1 * (n + 1)} perfectris": 1500 + n + offset for n in range(19)})
-    result_table.update({f"Made {1 * (n + 1)} ultimatris": 1550 + n + offset for n in range(14)})
-    result_table.update({f"Made {1 * (n + 1)} kirbtris": 1600 + n + offset for n in range(9)})
+    result_table.update( {f"Made {4 * (n + 1)} T-Spins": 1000 + n + offset for n in range(50)})
+    result_table.update({f"Made {3 * (n + 1)} back-to-backs": 1050 + n + offset for n in range(50)})
+    result_table.update({f"Made {6 * (n + 1)} Tetris line clears": 1100 + n + offset for n in range(50)})
+    result_table.update({f"Made a 4 line combo {n + 1} times": 1150 + n + offset for n in range(50)})
+    result_table.update({f"Made {1 * (n + 1)} all clear": 1200 + n + offset for n in range(20)})
+    result_table.update({f"Made {1 * (n + 1)} T-spin triple": 1300 + n + offset for n in range(20)})
+    result_table.update({f"Made {1 * (n + 1)} octotris": 1350 + n + offset for n in range(50)})
+    result_table.update({f"Made {1 * (n + 1)} dodecatris": 1400 + n + offset for n in range(25)})
+    result_table.update({f"Made {1 * (n + 1)} decahexatris": 1450 + n + offset for n in range(25)})
+    result_table.update({f"Made {1 * (n + 1)} perfectris": 1500 + n + offset for n in range(20)})
+    result_table.update({f"Made {1 * (n + 1)} ultimatris": 1550 + n + offset for n in range(15)})
+    result_table.update({f"Made {1 * (n + 1)} kirbtris": 1600 + n + offset for n in range(10)})
     return result_table
 
 
@@ -134,33 +165,33 @@ def get_location_table() -> dict[str, int]:
 # We use the location data to set on which level the location belongs to, and to what area said location goes into
 # Through rule definition the multiworld will know if the levels are reachable by having an area, or individually by having the level
 base_locations = {
-    'The Deep Stage Cleared':             TECLoc_Data( 10, "The Deep", "Area 1", {}),
-    'Pharaoh\'s Code Stage Cleared':      TECLoc_Data( 11, "Pharaoh\'s Code", "Area 1", {}),
-    'Karma Wheel Stage Cleared':          TECLoc_Data( 12, "Karma Wheel", "Area 1", {}),
-    'Jellyfish Chorus Stage Cleared':     TECLoc_Data( 13, "Jellyfish Chorus", "Area 2", {}),
-    'Da Vinci Stage Cleared':             TECLoc_Data( 14, "Da Vinci", "Area 2", {}),
-    'Prayer Circles Stage Cleared':       TECLoc_Data( 15, "Prayer Circles", "Area 2", {}),
-    'Ritual Passion Stage Cleared':       TECLoc_Data( 16, "Ritual Passion", "Area 2", {}),
-    'Deserted Stage Cleared':             TECLoc_Data( 17, "Deserted", "Area 3", {}),
-    'Dolphin Surf Stage Cleared':         TECLoc_Data( 18, "Dolphin Surf", "Area 3", {}),
-    'Downtown Jazz Stage Cleared':        TECLoc_Data( 19, "Downtown Jazz", "Area 3", {}),
-    'Spirit Canyon Stage Cleared':        TECLoc_Data( 20, "Spirit Canyon", "Area 3", {}),
-    'Jewel Veil Stage Cleared':           TECLoc_Data( 21, "Jewel Veil", "Area 4", {}),
-    'Forest Dawn Stage Cleared':          TECLoc_Data( 22, "Forest Dawn", "Area 4", {}),
-    'Kaleidoscope Stage Cleared':         TECLoc_Data( 23, "Kaleidoscope", "Area 4", {}),
-    'Turtle Dreams Stage Cleared':        TECLoc_Data( 24, "Turtle Dreams", "Area 4", {}),
-    'Celebration Stage Cleared':          TECLoc_Data( 25, "Celebration", "Area 4", {}),
-    'Sunset Breeze Stage Cleared':        TECLoc_Data( 26, "Sunset Breeze", "Area 5", {}),
-    'Aurora Peak Stage Cleared':          TECLoc_Data( 27, "Aurora Peak", "Area 5", {}),
-    'Zen Blossoms Stage Cleared':         TECLoc_Data( 28, "Zen Blossoms", "Area 5", {}),
-    'Ying & Yang Stage Cleared':          TECLoc_Data( 29, "Ying & Yang", "Area 5", {}),
-    'Hula Soul Stage Cleared':            TECLoc_Data( 30, "Hula Soul", "Area 5", {}),
-    'Starfall Stage Cleared':             TECLoc_Data( 31, "Starfall", "Area 6", {}),
-    'Balloon High Stage Cleared':         TECLoc_Data( 32, "Balloon High", "Area 6", {}),
-    'Mermaid Cove Stage Cleared':         TECLoc_Data( 33, "Mermaid Cove", "Area 6", {}),
-    'Orbit Stage Cleared':                TECLoc_Data( 34, "Orbit", "Area 6", {}),
-    'Stratosphere Stage Cleared':         TECLoc_Data( 35, "Stratosphere", "Area 6", {}),
-    'Metamorphosis Stage Cleared':        TECLoc_Data( 36, "Metamorphosis", None, {})
+    'The Deep Stage Cleared':             TECLoc_Data( 10, "The Deep", "Area 1", {""}),
+    'Pharaoh\'s Code Stage Cleared':      TECLoc_Data( 11, "Pharaoh\'s Code", "Area 1", {""}),
+    'Karma Wheel Stage Cleared':          TECLoc_Data( 12, "Karma Wheel", "Area 1", {""}),
+    'Jellyfish Chorus Stage Cleared':     TECLoc_Data( 13, "Jellyfish Chorus", "Area 2", {""}),
+    'Da Vinci Stage Cleared':             TECLoc_Data( 14, "Da Vinci", "Area 2", {""}),
+    'Prayer Circles Stage Cleared':       TECLoc_Data( 15, "Prayer Circles", "Area 2", {""}),
+    'Ritual Passion Stage Cleared':       TECLoc_Data( 16, "Ritual Passion", "Area 2", {""}),
+    'Deserted Stage Cleared':             TECLoc_Data( 17, "Deserted", "Area 3", {""}),
+    'Dolphin Surf Stage Cleared':         TECLoc_Data( 18, "Dolphin Surf", "Area 3", {""}),
+    'Downtown Jazz Stage Cleared':        TECLoc_Data( 19, "Downtown Jazz", "Area 3", {""}),
+    'Spirit Canyon Stage Cleared':        TECLoc_Data( 20, "Spirit Canyon", "Area 3", {""}),
+    'Jewel Veil Stage Cleared':           TECLoc_Data( 21, "Jewel Veil", "Area 4", {""}),
+    'Forest Dawn Stage Cleared':          TECLoc_Data( 22, "Forest Dawn", "Area 4", {""}),
+    'Kaleidoscope Stage Cleared':         TECLoc_Data( 23, "Kaleidoscope", "Area 4", {""}),
+    'Turtle Dreams Stage Cleared':        TECLoc_Data( 24, "Turtle Dreams", "Area 4", {""}),
+    'Celebration Stage Cleared':          TECLoc_Data( 25, "Celebration", "Area 4", {""}),
+    'Sunset Breeze Stage Cleared':        TECLoc_Data( 26, "Sunset Breeze", "Area 5", {""}),
+    'Aurora Peak Stage Cleared':          TECLoc_Data( 27, "Aurora Peak", "Area 5", {""}),
+    'Zen Blossoms Stage Cleared':         TECLoc_Data( 28, "Zen Blossoms", "Area 5", {""}),
+    'Ying & Yang Stage Cleared':          TECLoc_Data( 29, "Ying & Yang", "Area 5", {""}),
+    'Hula Soul Stage Cleared':            TECLoc_Data( 30, "Hula Soul", "Area 5", {""}),
+    'Starfall Stage Cleared':             TECLoc_Data( 31, "Starfall", "Area 6", {""}),
+    'Balloon High Stage Cleared':         TECLoc_Data( 32, "Balloon High", "Area 6", {""}),
+    'Mermaid Cove Stage Cleared':         TECLoc_Data( 33, "Mermaid Cove", "Area 6", {""}),
+    'Orbit Stage Cleared':                TECLoc_Data( 34, "Orbit", "Area 6", {""}),
+    'Stratosphere Stage Cleared':         TECLoc_Data( 35, "Stratosphere", "Area 6", {""}),
+    'Metamorphosis Stage Cleared':        TECLoc_Data( 36, "Metamorphosis", None, {""})
 }
 
 effect_mode_locations = {
@@ -172,9 +203,9 @@ effect_mode_locations = {
     'Classic Score Attack Mode Cleared': TECLoc_Data( 45, "Classic Score Attack Mode", "Classic Effect Modes", {"Classic Score Attack"}),
     'Chill Marathon Mode Cleared':       TECLoc_Data( 46, "Chill Marathon Mode", "Relax Effect Modes", {"Chill Marathon"}),
     'Quick Play Mode Cleared':           TECLoc_Data( 47, "Quick Play Mode", "Relax Effect Modes", {"Quick Play"}),
-    'Playlist (Sea) Mode Cleared':       TECLoc_Data( 48, "Sea Playlist Mode", "Relax Effect Modes", {"Playlist (Sea)"}),
-    'Playlist (Wind) Mode Cleared':      TECLoc_Data( 49, "Wind Playlist Mode", "Relax Effect Modes", {"Playlist (Wind)"}),
-    'Playlist (World) Mode Cleared':     TECLoc_Data( 50, "World Playlist Mode", "Relax Effect Modes", {"Playlist (World)"}),
+    'Playlist (Sea) Mode Cleared':       TECLoc_Data( 48, "Playlist (Sea) Mode", "Relax Effect Modes", {"Playlist (Sea)"}),
+    'Playlist (Wind) Mode Cleared':      TECLoc_Data( 49, "Playlist (Wind) Mode", "Relax Effect Modes", {"Playlist (Wind)"}),
+    'Playlist (World) Mode Cleared':     TECLoc_Data( 50, "Playlist (World) Mode", "Relax Effect Modes", {"Playlist (World)"}),
     'All Clear Mode Cleared':            TECLoc_Data( 51, "All Clear Mode", "Focus Effect Modes", {"All Clear"}),
     'Combo Mode Cleared':                TECLoc_Data( 52, "Combo Mode", "Focus Effect Modes", {"Combo"}),
     'Target Mode Cleared':               TECLoc_Data( 53, "Target Mode", "Focus Effect Modes", {"Target"}),
@@ -186,13 +217,12 @@ effect_mode_locations = {
 # This one is just for reference, we wanna dynamically create these
 # Location id is the start for each one, with a limit of 50 locations each
 misc_locations = {
-    "Made 4 T-Spins":                  TECLoc_Data( 1000, "Menu", None, {}), 
-    "Made 3 back-to-backs":            TECLoc_Data( 1050, "Menu", None, {}), 
-    "Made 6 Tetris line clears":       TECLoc_Data( 1100, "Menu", None, {}), 
-    "Made an 4 line combo 1 times":             TECLoc_Data( 1150, "Menu", None, {}), 
-    "Made 1 all clear":                   TECLoc_Data( 1200, "Menu", None, {}), 
-    #"Made a 4-combo back-to-back 1 times": TECLoc_Data( 1250, "Menu", None, {}), 
-    "Made 1 T-spin triple":                TECLoc_Data( 1300, "Menu", None, {}), 
+    "Made 4 T-Spins":                  TECLoc_Data( 1000, "Menu", None, {""}), 
+    "Made 3 back-to-backs":            TECLoc_Data( 1050, "Menu", None, {""}), 
+    "Made 6 Tetris line clears":       TECLoc_Data( 1100, "Menu", None, {""}), 
+    "Made an 4 line combo 1 times":             TECLoc_Data( 1150, "Menu", None, {""}), 
+    "Made 1 all clear":                   TECLoc_Data( 1200, "Menu", None, {""}), 
+    "Made 1 T-spin triple":                TECLoc_Data( 1300, "Menu", None, {""}), 
     "Made 1 octotris":                    TECLoc_Data( 1350, "Menu", None, {"Zone"}), 
     "Made 1 dodecatris":                   TECLoc_Data( 1400, "Menu", None, {"Zone"}), 
     "Made 1 decahexatris":                 TECLoc_Data( 1450, "Menu", None, {"Zone"}), 
@@ -494,27 +524,27 @@ effect_ranksanity_locations = {
     'Quick Play: A Rank':            TECLoc_Data(444, "Quick Play Mode", "Relax Effect Modes", {"A Rank", "Quick Play"}),
     'Quick Play: S Rank':            TECLoc_Data(445, "Quick Play Mode", "Relax Effect Modes", {"S Rank", "Quick Play"}),
     'Quick Play: SS Rank':           TECLoc_Data(446, "Quick Play Mode", "Relax Effect Modes", {"SS Rank", "Quick Play"}),
-    'Playlist (Sea): E Rank':        TECLoc_Data(450, "Sea Playlist Mode", "Relax Effect Modes", {"E Rank", "Playlist (Sea)"}),
-    'Playlist (Sea): D Rank':        TECLoc_Data(451, "Sea Playlist Mode", "Relax Effect Modes", {"D Rank", "Playlist (Sea)"}),
-    'Playlist (Sea): C Rank':        TECLoc_Data(452, "Sea Playlist Mode", "Relax Effect Modes", {"C Rank", "Playlist (Sea)"}),
-    'Playlist (Sea): B Rank':        TECLoc_Data(453, "Sea Playlist Mode", "Relax Effect Modes", {"B Rank", "Playlist (Sea)"}),
-    'Playlist (Sea): A Rank':        TECLoc_Data(454, "Sea Playlist Mode", "Relax Effect Modes", {"A Rank", "Playlist (Sea)"}),
-    'Playlist (Sea): S Rank':        TECLoc_Data(455, "Sea Playlist Mode", "Relax Effect Modes", {"S Rank", "Playlist (Sea)"}),
-    'Playlist (Sea): SS Rank':       TECLoc_Data(456, "Sea Playlist Mode", "Relax Effect Modes", {"SS Rank", "Playlist (Sea)"}),
-    'Playlist (Wind): E Rank':       TECLoc_Data(460, "Wind Playlist Mode", "Relax Effect Modes", {"E Rank", "Playlist (Wind)"}),
-    'Playlist (Wind): D Rank':       TECLoc_Data(461, "Wind Playlist Mode", "Relax Effect Modes", {"D Rank", "Playlist (Wind)"}),
-    'Playlist (Wind): C Rank':       TECLoc_Data(462, "Wind Playlist Mode", "Relax Effect Modes", {"C Rank", "Playlist (Wind)"}),
-    'Playlist (Wind): B Rank':       TECLoc_Data(463, "Wind Playlist Mode", "Relax Effect Modes", {"B Rank", "Playlist (Wind)"}),
-    'Playlist (Wind): A Rank':       TECLoc_Data(464, "Wind Playlist Mode", "Relax Effect Modes", {"A Rank", "Playlist (Wind)"}),
-    'Playlist (Wind): S Rank':       TECLoc_Data(465, "Wind Playlist Mode", "Relax Effect Modes", {"S Rank", "Playlist (Wind)"}),
-    'Playlist (Wind): SS Rank':      TECLoc_Data(466, "Wind Playlist Mode", "Relax Effect Modes", {"SS Rank", "Playlist (Wind)"}),
-    'Playlist (World): E Rank':      TECLoc_Data(470, "World Playlist Mode", "Relax Effect Modes", {"E Rank", "Playlist (World)"}),
-    'Playlist (World): D Rank':      TECLoc_Data(471, "World Playlist Mode", "Relax Effect Modes", {"D Rank", "Playlist (World)"}),
-    'Playlist (World): C Rank':      TECLoc_Data(472, "World Playlist Mode", "Relax Effect Modes", {"C Rank", "Playlist (World)"}),
-    'Playlist (World): B Rank':      TECLoc_Data(473, "World Playlist Mode", "Relax Effect Modes", {"B Rank", "Playlist (World)"}),
-    'Playlist (World): A Rank':      TECLoc_Data(474, "World Playlist Mode", "Relax Effect Modes", {"A Rank", "Playlist (World)"}),
-    'Playlist (World): S Rank':      TECLoc_Data(475, "World Playlist Mode", "Relax Effect Modes", {"S Rank", "Playlist (World)"}),
-    'Playlist (World): SS Rank':     TECLoc_Data(476, "World Playlist Mode", "Relax Effect Modes", {"SS Rank", "Playlist (World)"}),
+    'Playlist (Sea): E Rank':        TECLoc_Data(450, "Playlist (Sea) Mode", "Relax Effect Modes", {"E Rank", "Playlist (Sea)"}),
+    'Playlist (Sea): D Rank':        TECLoc_Data(451, "Playlist (Sea) Mode", "Relax Effect Modes", {"D Rank", "Playlist (Sea)"}),
+    'Playlist (Sea): C Rank':        TECLoc_Data(452, "Playlist (Sea) Mode", "Relax Effect Modes", {"C Rank", "Playlist (Sea)"}),
+    'Playlist (Sea): B Rank':        TECLoc_Data(453, "Playlist (Sea) Mode", "Relax Effect Modes", {"B Rank", "Playlist (Sea)"}),
+    'Playlist (Sea): A Rank':        TECLoc_Data(454, "Playlist (Sea) Mode", "Relax Effect Modes", {"A Rank", "Playlist (Sea)"}),
+    'Playlist (Sea): S Rank':        TECLoc_Data(455, "Playlist (Sea) Mode", "Relax Effect Modes", {"S Rank", "Playlist (Sea)"}),
+    'Playlist (Sea): SS Rank':       TECLoc_Data(456, "Playlist (Sea) Mode", "Relax Effect Modes", {"SS Rank", "Playlist (Sea)"}),
+    'Playlist (Wind): E Rank':       TECLoc_Data(460, "Playlist (Wind) Mode", "Relax Effect Modes", {"E Rank", "Playlist (Wind)"}),
+    'Playlist (Wind): D Rank':       TECLoc_Data(461, "Playlist (Wind) Mode", "Relax Effect Modes", {"D Rank", "Playlist (Wind)"}),
+    'Playlist (Wind): C Rank':       TECLoc_Data(462, "Playlist (Wind) Mode", "Relax Effect Modes", {"C Rank", "Playlist (Wind)"}),
+    'Playlist (Wind): B Rank':       TECLoc_Data(463, "Playlist (Wind) Mode", "Relax Effect Modes", {"B Rank", "Playlist (Wind)"}),
+    'Playlist (Wind): A Rank':       TECLoc_Data(464, "Playlist (Wind) Mode", "Relax Effect Modes", {"A Rank", "Playlist (Wind)"}),
+    'Playlist (Wind): S Rank':       TECLoc_Data(465, "Playlist (Wind) Mode", "Relax Effect Modes", {"S Rank", "Playlist (Wind)"}),
+    'Playlist (Wind): SS Rank':      TECLoc_Data(466, "Playlist (Wind) Mode", "Relax Effect Modes", {"SS Rank", "Playlist (Wind)"}),
+    'Playlist (World): E Rank':      TECLoc_Data(470, "Playlist (World) Mode", "Relax Effect Modes", {"E Rank", "Playlist (World)"}),
+    'Playlist (World): D Rank':      TECLoc_Data(471, "Playlist (World) Mode", "Relax Effect Modes", {"D Rank", "Playlist (World)"}),
+    'Playlist (World): C Rank':      TECLoc_Data(472, "Playlist (World) Mode", "Relax Effect Modes", {"C Rank", "Playlist (World)"}),
+    'Playlist (World): B Rank':      TECLoc_Data(473, "Playlist (World) Mode", "Relax Effect Modes", {"B Rank", "Playlist (World)"}),
+    'Playlist (World): A Rank':      TECLoc_Data(474, "Playlist (World) Mode", "Relax Effect Modes", {"A Rank", "Playlist (World)"}),
+    'Playlist (World): S Rank':      TECLoc_Data(475, "Playlist (World) Mode", "Relax Effect Modes", {"S Rank", "Playlist (World)"}),
+    'Playlist (World): SS Rank':     TECLoc_Data(476, "Playlist (World) Mode", "Relax Effect Modes", {"SS Rank", "Playlist (World)"}),
     'All Clear: E Rank':             TECLoc_Data(480, "All Clear Mode", "Focus Effect Modes", {"E Rank", "All Clear"}),
     'All Clear: D Rank':             TECLoc_Data(481, "All Clear Mode", "Focus Effect Modes", {"D Rank", "All Clear"}),
     'All Clear: C Rank':             TECLoc_Data(482, "All Clear Mode", "Focus Effect Modes", {"C Rank", "All Clear"}),
@@ -582,7 +612,7 @@ def get_areas_ranksanities(world: TECWorld):
     basis = {name: data for name, data in zen_ranksanity_locations.items() if "Area" in name}
     result_table = {name: data for name, data in basis.items() if "E Rank" in data.identifier or "D Rank" in data.identifier or "C Rank" in data.identifier}
     for rank, num in {"B Rank": 1, "A Rank": 2,"S Rank": 3, "SS Rank": 4}.items():
-        if world.options.ranksanity_limit >= num:
+        if world.options.ranksanity_limit.value >= num:
             result_table.update({name:data for name, data in basis.items() if rank in data.identifier})
         else: break
     return result_table

@@ -12,14 +12,22 @@ class TECWorldWeb(WebWorld):
 class TECWorld(World):
     game = "Tetris Effect: Connected"
     options_dataclass = TECGameOptions
-    options: TECGameOptions
+    options: TECGameOptions # type: ignore
     location_name_to_id = locations.get_location_table()
     item_name_to_id = item_table
     origin_region_name = "Menu"
     web = TECWorldWeb()
 
-    #def generate_early(self):
-    #    return super().generate_early()
+    def generate_early(self):
+        if not self.options.include_effect.value and self.options.stage_clears_required_to_goal.value > 26:
+            print("Player " + self.player_name + " has too many stage goals than there are available. Reducing to 26...") 
+            self.options.stage_clears_required_to_goal.value = 26
+        elif 17 - len(regions.get_effect_regions_filtered(self)) + self.options.stage_clears_required_to_goal.value > 43:
+            print("Player " + self.player_name + " has too many stage goals than there are available due to exlusions. Adjusting...") 
+            self.options.stage_clears_required_to_goal.value -= len(self.options.excluded_modes.value)
+
+
+
 
     def create_item(self, name):
         item = TECItem(name, itemlist[name].priority, itemlist[name].item_id, self.player)
@@ -27,7 +35,7 @@ class TECWorld(World):
             snippet = "Effect: " + exclusion + " Mode Unlock"
             if name == snippet:
                 item = TECItem(name, items.ItemClassification.filler, itemlist[name].item_id, self.player)
-                print("Excluded item " + name)
+                print("[TE:C] Reduced item priority: " + name)
         return item
 
 
@@ -45,21 +53,23 @@ class TECWorld(World):
             print("Starting with " + thing + " for player " + self.player_name)
             self.push_precollected(self.create_item(thing))
             if self.options.include_effect:
-                if not self.options.excluded_modes.value.__contains__("Classic"):
+                if not "Classic" in self.options.excluded_modes.value:
                     items_to_create += effect_classic_levels
-                if not self.options.excluded_modes.value.__contains__("Relax"):
+                if not "Relax" in self.options.excluded_modes.value:
                     items_to_create += effect_relax_levels
-                if not self.options.excluded_modes.value.__contains__("Focus"):
+                if not "Focus" in self.options.excluded_modes.value:
                     items_to_create += effect_focus_levels
-                if not self.options.excluded_modes.value.__contains__("Adventurous"):
+                if not "Adventurous" in self.options.excluded_modes.value:
                     items_to_create += effect_adventure_levels
         else:
-            items_to_create = zen_areas
-            self.push_precollected(self.create_item(items_to_create.pop(self.random.randint(0, 4))))
+            items_to_create = zen_areas.copy()
+            items_to_create += ['Metamorphosis Unlock']
+            self.push_precollected(self.create_item(items_to_create.pop(self.random.randint(0, 5))))
             if self.options.include_effect:
                 effect_items = effect_groups
                 for value in self.options.excluded_modes.value:
-                    effect_items.remove(value) # This will need some kind of validation
+                    if value not in effect_groups: continue
+                    effect_items.remove(value) # Hi if you're seeing this through an error that means I failed and that I would like to explode as soon as I hear about it
                 items_to_create += effect_items
 
         if not self.options.start_with_zone:
@@ -83,12 +93,21 @@ class TECWorld(World):
 
     def create_regions(self):
         regions.make_regions(self)
+        regions.make_effect_regions(self)
         locations.create_locations(self)
 
     def set_rules(self):
-        rules.create_rules(self)
-        completion_rule = Has("Victory")# & Has("Metamorphosis Unlock")
-        self.set_completion_rule(completion_rule)
+        rules.create_zen_region_rules(self)
+
+        if self.options.include_effect.value:
+            rules.create_oasis_region_rules(self)
+
+        if self.options.enable_ranksanity.value:
+            rules.create_zen_area_ranksanity_rules(self)
+        
+        rules.apply_trick_location_rules(self)
+        
+        self.set_completion_rule(Has("Victory"))
 
 
     def fill_slot_data(self):
@@ -99,3 +118,6 @@ class TECWorld(World):
         datatable.update({"stages_required": stages_to_clear})
         datatable.update({"seed_name": self.multiworld.seed_name})
         return datatable
+    
+
+
