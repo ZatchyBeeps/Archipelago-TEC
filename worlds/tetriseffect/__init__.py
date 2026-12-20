@@ -3,11 +3,26 @@ from Options import OptionError
 from .options import TECGameOptions, tec_option_groups
 from . import locations, regions, rules
 from rule_builder.rules import Has
+import settings
 
 from .items import TECItem, item_table, itemlist, zen_levels, zen_areas, effect_adventure_levels, effect_classic_levels, effect_focus_levels, effect_relax_levels, effect_groups, traps, tetrimino_items, garbage
 
 class TECWorldWeb(WebWorld):
     option_groups = tec_option_groups
+
+class TECSettings(settings.Group):
+    class AllowKirbtrisLocations(settings.Bool):
+        """Set this to true if you would like to allow players to have kirbtris zone locations, which require a lot of skill and practice to do."""
+
+    class AllowMasterModeInclusion(settings.Bool):
+        """Set this to true if you would like to allow players to include the Master Effect mode and it's locations onto their options.
+        Fortunately *clearing* an Effect mode in this implementation takes as much as obtaining a C rank but to even reach that or get the rest of it's checks the player has to be able to whitstand the insane speeds.
+
+        Fun fact: the amount of actual, vanilla clears of this mode remains below 20 worldwide.
+        **Only** allow this if you trust the player's skills."""
+
+    allow_kirbtris_locations: AllowKirbtrisLocations | bool = False
+    allow_including_master_mode: AllowMasterModeInclusion | bool = False
 
 class TECWorld(World):
     game = "Tetris Effect: Connected"
@@ -17,14 +32,22 @@ class TECWorld(World):
     item_name_to_id = item_table
     origin_region_name = "Menu"
     web = TECWorldWeb()
+    settings: TECSettings # type: ignore
 
     def generate_early(self):
+        if self.options.include_effect.value and (not self.settings.allow_including_master_mode and not "Master" in self.options.excluded_modes.value):
+            raise OptionError("Player " + self.player_name + " has included the Master Effect mode which is blocked by the host. You can change this in your host.yaml file, otherwise ensure 'Master' is in the excluded_modes list option")
+        
         if not self.options.include_effect.value and self.options.stage_clears_required_to_goal.value > 26:
             print("Player " + self.player_name + " has too many stage goals than there are available. Reducing to 26...") 
             self.options.stage_clears_required_to_goal.value = 26
         elif 17 - len(regions.get_effect_regions_filtered(self)) + self.options.stage_clears_required_to_goal.value > 43:
             print("Player " + self.player_name + " has too many stage goals than there are available due to exlusions. Adjusting...") 
             self.options.stage_clears_required_to_goal.value -= len(self.options.excluded_modes.value)
+
+        if not self.settings.allow_kirbtris_locations and self.options.kirbtris_locations_num.value != 0:
+            print("Player " + self.player_name + " has kirbtris locations enabled, but they are not allowed by the host. Change this in your host.yaml file if you would like to allow them. Changing to 0...")
+            self.options.kirbtris_locations_num.value = 0
 
 
 
