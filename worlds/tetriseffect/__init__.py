@@ -1,5 +1,7 @@
+from typing import Any, Optional
+
 from worlds.AutoWorld import WebWorld, World
-from Options import OptionError
+from Options import Option, OptionError
 from .options import TECGameOptions, tec_option_groups
 from . import locations, regions, rules
 from rule_builder.rules import Has
@@ -31,8 +33,18 @@ class TECWorld(World):
     origin_region_name = "Menu"
     web = TECWorldWeb()
     settings: TECSettings # type: ignore
+    ut_can_gen_without_yaml = True
 
     def generate_early(self):
+        re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
+        if re_gen_passthrough and self.game in re_gen_passthrough:
+            slot_data = re_gen_passthrough[self.game]
+            for key, value in slot_data.items():
+                opt = getattr(self.options, key, None)
+                if opt is not None:
+                    setattr(self.options, key, opt.from_any(value))
+            return
+
         if self.options.include_effect.value and (not self.settings.allow_including_master_mode and not "Master" in self.options.excluded_modes.value):
             raise OptionError("Player " + self.player_name + " has included the Master Effect mode which is blocked by the host. You can change this in your host.yaml file, otherwise ensure 'Master' is in the excluded_modes list option")
         
@@ -132,14 +144,22 @@ class TECWorld(World):
 
 
     def fill_slot_data(self):
-        datatable = self.options.as_dict("unlock_method", "include_effect", "excluded_modes", "death_link", "enable_ranksanity", "start_with_zone", "zone_locations_behaviour", "allow_tricks_on_effect")
-        stages_to_clear = self.options.stage_clears_required_to_goal.value
-        if not self.options.include_effect and stages_to_clear > 26: stages_to_clear = 26
-        elif len(self.options.excluded_modes.value) + stages_to_clear > 43: stages_to_clear -= len(self.options.excluded_modes.value)
-        datatable.update({"stages_required": stages_to_clear})
+        datatable = self.options.as_dict("unlock_method", "include_effect", "excluded_modes", 
+                                         "death_link", "enable_ranksanity", "start_with_zone", 
+                                         "zone_locations_behaviour", "allow_tricks_on_effect", 
+                                         "trick_location_spread", "tspin_locations_num", "backtoback_locations_num", 
+                                         "tetrisclear_locations_num", "combo_locations_num", "all_clear_locations_num", 
+                                         "tspin_triple_locations_num", "octotris_locations_num", "dodecatris_locations_num", 
+                                         "decahexatris_locations_num", "perfectris_locations_num", "ultimatris_locations_num", 
+                                         "kirbtris_locations_num", "stage_clears_required_to_goal", "ranksanity_limit",
+                                         "effect_ranksanity_limit")
         datatable.update({"seed_name": self.multiworld.seed_name})
         datatable.update({"min_version": {"mayor" : 0, "minor": 3, "build": 0}})
         return datatable
-    
+
+    @staticmethod
+    def interpret_slot_data(slot_data: dict[str, Any]):
+        return slot_data
+
 
 
