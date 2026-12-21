@@ -21,10 +21,11 @@ class IncludeEffectMode(DefaultOnToggle):
 class ExcludedEffectModes(OptionSet):
     """Allows you to set which modes in the Effect mode will contain location 
     checks in them. By default, Master mode and Classic Score Attack are in 
-    this list. It is discouraged to do master mode unless you know what you're doing.
+    this list. Removing Master from this list requires the host to allow it on
+    their host.yaml settings, otherwise generation will fail.
     Note: The item unlocks for the modes that you list here will remain in
-    the multiworld, but they will be fillers and the levels will send nothing
-    or will be considered for goal if played. 
+    the multiworld, but they will be fillers, contain no locations, and won't 
+    be considered for goal if played. 
     
     The available options are: Marathon, Zone Marathon, Ultra, Sprint, Master, 
     Classic Score Attack, Chill Marathon, Quick Play, Playlist (Sea), Playlist (Wind), 
@@ -94,10 +95,10 @@ class MinoSanity(Toggle):
 class StartWithZone(DefaultOnToggle):
     """When false, the zone becomes an item in the multiworld 
     that has to be obtained for you to use the zone mechanic.
-    Affects the logic of zone trick locations, set on the Trick 
+    Affects the logic of zone trick locations, set on the Zone 
     Locations section, and rank locations if ranksanity is enabled.
     This however can lead to sudden flood of checks to do when obtained
-    which can be grindy. You can use Zone Marathon to do these checks."""
+    which can be grindy."""
     display_name = "Start with Zone"
 
 class EnableDeathLink(Choice):
@@ -241,7 +242,10 @@ class UltimatrisAmmount(Range):
 class KirbtrisAmmount(Range):
     """How many locations there will be by finishing a zone with 21 or 
     more lines cleared. If you don't know how to use IRS (the Initial 
-    Rotation System) it is strongly encouraged to keep this at 0"""
+    Rotation System) it is strongly encouraged to keep this at 0
+    
+    Note: This option is disabled in host.yaml. If not allowed, this
+    option will be set to 0 on generation."""
     display_name = "Do a kirbtris"
     range_start = 0
     range_end = 10
