@@ -15,13 +15,16 @@ class UnlockMethod(Choice):
 
 class IncludeEffectMode(DefaultOnToggle):
     """Set to true if you want the Effect game modes included and shuffled in the multiworld.
-    To 'clear' and Effect mode, you must obtain a C rank on it."""
+    To 'clear' an Effect mode, you must obtain a C rank on it."""
     display_name = "Include Effect Modes"
 
 class ExcludedEffectModes(OptionSet):
     """Allows you to set which modes in the Effect mode will contain location 
     checks in them. By default, Master mode and Classic Score Attack are in 
-    this list. It is discouraged to do master mode unless you know what you're doing
+    this list. It is discouraged to do master mode unless you know what you're doing.
+    Note: The item unlocks for the modes that you list here will remain in
+    the multiworld, but they will be fillers and the levels will send nothing
+    or will be considered for goal if played. 
     
     The available options are: Marathon, Zone Marathon, Ultra, Sprint, Master, 
     Classic Score Attack, Chill Marathon, Quick Play, Playlist (Sea), Playlist (Wind), 

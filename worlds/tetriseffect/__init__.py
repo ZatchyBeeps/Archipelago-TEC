@@ -16,10 +16,8 @@ class TECSettings(settings.Group):
 
     class AllowMasterModeInclusion(settings.Bool):
         """Set this to true if you would like to allow players to include the Master Effect mode and it's locations onto their options.
-        Fortunately *clearing* an Effect mode in this implementation takes as much as obtaining a C rank but to even reach that or get the rest of it's checks the player has to be able to whitstand the insane speeds.
-
-        Fun fact: the amount of actual, vanilla clears of this mode remains below 20 worldwide.
-        **Only** allow this if you trust the player's skills."""
+        *Clearing* an Effect mode in this implementation takes as much as obtaining a C rank but to reach rest of it's checks (if available) the player has to be able to whitstand the insane speeds.
+        Only allow this if you trust the player's skills."""
 
     allow_kirbtris_locations: AllowKirbtrisLocations | bool = False
     allow_including_master_mode: AllowMasterModeInclusion | bool = False
@@ -140,6 +138,7 @@ class TECWorld(World):
         elif len(self.options.excluded_modes.value) + stages_to_clear > 43: stages_to_clear -= len(self.options.excluded_modes.value)
         datatable.update({"stages_required": stages_to_clear})
         datatable.update({"seed_name": self.multiworld.seed_name})
+        datatable.update({"min_version": {"mayor" : 0, "minor": 3, "build": 0}})
         return datatable
     
 
